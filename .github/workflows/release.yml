@@ -220,6 +220,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release view "$RELEASE_TAG" >/dev/null 2>&1 ||
-            gh release create "$RELEASE_TAG" --title "Weiqi $RELEASE_TAG" --generate-notes
-          gh release upload "$RELEASE_TAG" dist/* --clobber
+          repo="${{ github.repository }}"
+          gh release view "$RELEASE_TAG" --repo "$repo" >/dev/null 2>&1 ||
+            gh release create "$RELEASE_TAG" --repo "$repo" --title "Weiqi $RELEASE_TAG" --generate-notes
+          gh release upload "$RELEASE_TAG" dist/* --repo "$repo" --clobber
