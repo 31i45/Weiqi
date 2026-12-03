@@ -13,7 +13,7 @@
 | `weiqi-lite-windows-x64-v0.1.0.zip` | Windows x64 | 仅终端版 `weiqi.exe`，零安装、断网保底（纯 Rust 档位） |
 | `weiqi-portable-<platform>-v0.1.0.zip` | Linux / macOS | 终端版 + 图形界面，不含 KataGo；纯 Rust 档位可玩 |
 
-每个资产旁都有 `.sha256`。Windows 校验：`certutil -hashfile <file> SHA256`；Linux/macOS：`sha256sum -c <file>.sha256`。安装器未签名，SmartScreen 会提示「未知发布者」，详见 [docs/roadmap.md](docs/roadmap.md)。
+每个资产旁都有 `.sha256`，另附 `SHA256SUMS.txt`。Windows 校验：`certutil -hashfile <file> SHA256`；Linux/macOS：`sha256sum -c <file>.sha256`。Release 资产由 CI 重新构建，其 SHA-256 与下文「本机实测」的本地构建不同，请以 Release 页的 `.sha256` / `SHA256SUMS.txt` 为准。安装器未签名，SmartScreen 会提示「未知发布者」，详见 [docs/roadmap.md](docs/roadmap.md)。
 
 ## 产品模型
 

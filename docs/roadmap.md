@@ -8,6 +8,7 @@
 - 纯 Rust 档位 30k–10k 离线可用；Windows full 包随附 KataGo v1.15.3 Eigen + b6c96，5k–`max` 开箱可用。
 - 局域网对战（M4）可用：内嵌 `weiqi host` 或独立 `weiqi-server` + 手动 IP；M5 互联网冻结。
 - 质量门（2026-12-03，Windows x64）：`cargo fmt --check`、`cargo clippy -D warnings`、`cargo test --workspace`（949 passed / 0 failed / 8 ignored）通过；full/lite 交付脚本 `pass=15 fail=0`，安装器 `pass=14 fail=0`。
+- 2026-12-03 已发布 [v0.1.0](https://github.com/31i45/Weiqi/releases/tag/v0.1.0)：Windows full / lite / 安装器 + Linux / macOS 便携包，全部附带 `.sha256` 与 `SHA256SUMS.txt`。
 
 ## 发布与分发
 
@@ -33,5 +34,5 @@
 ## 工程
 
 - [ ] 定期运行 `cargo deny check licenses bans sources` 与 RustSec advisories。
-- [ ] 为发布资产增加 GitHub Actions 产物的 SHA-256 汇总文件（当前每个资产旁带 `.sha256`）。
+- [x] 为发布资产生成 SHA-256 汇总文件（Release 附带 `SHA256SUMS.txt`，每个资产旁另有 `.sha256`）。
 - [ ] 安装器卸载后残留目录/注册表项的长期回归（当前脚本已覆盖一次静默安装/卸载）。

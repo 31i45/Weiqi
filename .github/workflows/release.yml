@@ -131,7 +131,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: package-windows-lite
-          path: dist/*
+          path: |
+            dist/weiqi-lite-*.zip
+            dist/weiqi-lite-*.zip.sha256
           if-no-files-found: error
 
   full:
