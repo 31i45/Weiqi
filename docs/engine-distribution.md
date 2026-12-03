@@ -10,6 +10,7 @@
 | `weiqi-full-cpu` | lite + KataGo CPU/Eigen + 小模型 + 默认 cfg + 运行库 + `LICENSES/` + `engines/manifest.json` | 解包 32,357,883 字节（约 30.9 MiB） | `packaging/assemble-full.{ps1,sh}` 用官方 release 现场组装 |
 
 - 仓库与 CI **不提交** KataGo 二进制或模型；Release workflow 在 tag 发布时用固定 URL + SHA-256 下载官方 KataGo 与 b6c96 模型并现场组装 full 包。
+- Human SL 模型（`b18c384nbt-humanv0.bin.gz`，约 94.5 MiB）不放进 full zip，而是作为独立资产 `weiqi-human-sl-addon-windows-x64-v*.zip` 发布；用户解压合并到 full 包根目录，最终路径为 `engines/human-sl/manifest.json` 与 `engines/human-sl/b18c384nbt-humanv0.bin.gz`。应用会自动发现 `engines/*/manifest.json`。
 - 任何包都不打包 CUDA/cuDNN/OpenCL 运行时；GPU 用户自行安装或通过 setup 导入自带构建。
 - 不打包 GNU Go / Leela Zero / Pachi 等 GPL 引擎。
 

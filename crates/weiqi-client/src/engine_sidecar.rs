@@ -136,18 +136,40 @@ pub fn default_manifest_paths() -> Vec<PathBuf> {
     let mut paths = Vec::new();
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
-            paths.push(dir.join(ENGINES_DIR).join(MANIFEST_FILE));
+            collect_engine_manifests(dir, &mut paths);
         }
     }
     if let Ok(config) = EngineStore::default_path() {
         if let Some(dir) = config.parent() {
-            let candidate = dir.join(ENGINES_DIR).join(MANIFEST_FILE);
-            if !paths.contains(&candidate) {
-                paths.push(candidate);
-            }
+            collect_engine_manifests(dir, &mut paths);
         }
     }
     paths
+}
+
+/// 收集 `<base>/engines/manifest.json` 与 `<base>/engines/*/manifest.json`。
+///
+/// 只扫描一层，避免任意递归；结果排序，保证重名时“先到先得”的顺序稳定。
+fn collect_engine_manifests(base: &Path, paths: &mut Vec<PathBuf>) {
+    let engines = base.join(ENGINES_DIR);
+    let main = engines.join(MANIFEST_FILE);
+    if main.is_file() && !paths.contains(&main) {
+        paths.push(main);
+    }
+    let Ok(entries) = std::fs::read_dir(&engines) else {
+        return;
+    };
+    let mut candidates = entries
+        .flatten()
+        .map(|entry| entry.path().join(MANIFEST_FILE))
+        .filter(|candidate| candidate.is_file())
+        .collect::<Vec<_>>();
+    candidates.sort();
+    for candidate in candidates {
+        if !paths.contains(&candidate) {
+            paths.push(candidate);
+        }
+    }
 }
 
 /// 按默认路径发现随包引擎。
@@ -323,25 +345,30 @@ fn build_sidecar(path: &Path, manifest: SidecarManifest) -> Result<Sidecar, Stri
 
 fn resolution_roots(manifest_dir: &Path) -> Vec<PathBuf> {
     let mut roots = vec![manifest_dir.to_path_buf()];
-    // 只有标准布局 `<pkg>/engines/manifest.json` 才允许按包根目录解析；
+    // 标准布局 `<pkg>/engines/manifest.json` 与扩展布局
+    // `<pkg>/engines/<name>/manifest.json` 都允许按包根目录解析。
     // 其它任意目录中的清单只能使用自身目录，避免解析到兄弟目录（包外）文件。
-    if manifest_dir.file_name() == Some(OsStr::new(ENGINES_DIR)) {
-        if let Some(parent) = manifest_dir.parent() {
-            if parent != manifest_dir && !roots.contains(&parent.to_path_buf()) {
-                roots.push(parent.to_path_buf());
-            }
+    if let Some(root) = package_dir_for_manifest(manifest_dir) {
+        if root != manifest_dir && !roots.contains(&root) {
+            roots.push(root);
         }
     }
     roots
 }
 
 fn package_root(manifest_dir: &Path) -> PathBuf {
+    package_dir_for_manifest(manifest_dir).unwrap_or_else(|| manifest_dir.to_path_buf())
+}
+
+fn package_dir_for_manifest(manifest_dir: &Path) -> Option<PathBuf> {
     if manifest_dir.file_name() == Some(OsStr::new(ENGINES_DIR)) {
-        if let Some(parent) = manifest_dir.parent() {
-            return parent.to_path_buf();
-        }
+        return manifest_dir.parent().map(Path::to_path_buf);
     }
-    manifest_dir.to_path_buf()
+    let parent = manifest_dir.parent()?;
+    if parent.file_name() == Some(OsStr::new(ENGINES_DIR)) {
+        return parent.parent().map(Path::to_path_buf);
+    }
+    None
 }
 
 fn resolve_relative(roots: &[PathBuf], relative: &str) -> Result<PathBuf, String> {
@@ -812,5 +839,58 @@ mod tests {
             package.manifest_path
         );
         assert!(locate_manifest(&dir.path().join("missing")).is_err());
+    }
+
+    #[test]
+    fn subdir_manifest_can_reference_package_root_and_is_discovered() {
+        let dir = TestDir::new();
+        let package = fake_package(dir.path());
+        let human_dir = dir.path().join("engines/human-sl");
+        std::fs::create_dir_all(&human_dir).expect("human dir");
+        std::fs::write(human_dir.join("human.bin.gz"), b"fake-human").expect("human model");
+        let manifest = json!({
+            "schema": 1,
+            "name": "katago-human",
+            "command": [
+                "engines/katago/katago",
+                "gtp",
+                "-model",
+                "engines/models/tiny.bin.gz",
+                "-human-model",
+                "engines/human-sl/human.bin.gz",
+                "-config",
+                "engines/katago/default.cfg"
+            ],
+            "model": "engines/models/tiny.bin.gz",
+            "sha256": {
+                "engines/katago/katago": sha256_hex(b"fake-binary"),
+                "engines/katago/default.cfg": sha256_hex(b"numSearchThreads = 1"),
+                "engines/models/tiny.bin.gz": sha256_hex(b"fake-model"),
+                "engines/human-sl/human.bin.gz": sha256_hex(b"fake-human")
+            },
+            "human_sl_profile": "rank_5k"
+        });
+        let sub_manifest = human_dir.join(MANIFEST_FILE);
+        std::fs::write(
+            &sub_manifest,
+            serde_json::to_vec_pretty(&manifest).expect("manifest json"),
+        )
+        .expect("write subdir manifest");
+
+        let sidecar = load_manifest(&sub_manifest).expect("subdir manifest");
+        assert_eq!(sidecar.manifest.name, "katago-human");
+        assert!(sidecar.command[0].ends_with("katago"));
+        assert_eq!(
+            sidecar.model,
+            package.model_path.canonicalize().expect("canonical model")
+        );
+        assert_eq!(
+            sidecar.manifest.human_sl_profile.as_deref(),
+            Some("rank_5k")
+        );
+
+        let load = discover_in(&[package.manifest_path, sub_manifest]);
+        assert_eq!(load.sidecars.len(), 2);
+        assert!(load.warnings.is_empty());
     }
 }

@@ -8,14 +8,15 @@
 
 | 资产 | 适用平台 | 说明 |
 | --- | --- | --- |
-| `weiqi-full-cpu-windows-x64-v0.1.0.zip` | Windows x64 | **推荐**。解压后双击 `weiqi-gui.exe` 即可下棋；随包 KataGo CPU/Eigen + b6c96，5k–`max` 开箱可用 |
-| `weiqi-setup-windows-x64-v0.1.0.exe` | Windows x64 | 当前用户安装器（无需管理员），自带引擎与模型，含开始菜单/桌面快捷方式 |
-| `weiqi-lite-windows-x64-v0.1.0.zip` | Windows x64 | 仅终端版 `weiqi.exe`，零安装、断网保底（纯 Rust 档位） |
-| `weiqi-portable-<platform>-v0.1.0.zip` | Linux / macOS | 终端版 + 图形界面，不含 KataGo；纯 Rust 档位可玩 |
+| `weiqi-full-cpu-windows-x64-v0.1.1.zip` | Windows x64 | **推荐**。解压后双击 `weiqi-gui.exe` 即可下棋；随包 KataGo CPU/Eigen + b6c96，5k–`max` 开箱可用 |
+| `weiqi-human-sl-addon-windows-x64-v0.1.1.zip` | Windows full 包附加 | **Human SL 可选扩展**（约 94.5 MiB）。解压合并到 full 包根目录，重启后 `human_5k`–`human_9d` 可用 |
+| `weiqi-setup-windows-x64-v0.1.1.exe` | Windows x64 | 当前用户安装器（无需管理员），自带引擎与模型，含开始菜单/桌面快捷方式 |
+| `weiqi-lite-windows-x64-v0.1.1.zip` | Windows x64 | 仅终端版 `weiqi.exe`，零安装、断网保底（纯 Rust 档位） |
+| `weiqi-portable-<platform>-v0.1.1.zip` | Linux / macOS | 终端版 + 图形界面，不含 KataGo；纯 Rust 档位可玩 |
 
-> **full 包里有什么？** 15.6 MiB 是 ZIP 压缩后的大小，解压约 30.9 MiB：`weiqi-gui.exe`（9.1 MiB）+ `weiqi.exe`（5.6 MiB）+ KataGo Eigen CPU 可执行文件与运行库（约 11.1 MiB）+ b6c96 小模型（4.7 MiB）。它**不包含 Human SL 大模型**（`b18c384nbt-humanv0.bin.gz`，约 94.5 MiB）；需要人类风格档位时，请自行下载官方模型，再用 `weiqi engine add --human-sl-profile ...` 或 GUI 的「引擎管理」导入。
+> **full 包里有什么？** 15.6 MiB 是 ZIP 压缩后的大小，解压约 30.9 MiB：`weiqi-gui.exe`（9.1 MiB）+ `weiqi.exe`（5.6 MiB）+ KataGo Eigen CPU 可执行文件与运行库（约 11.1 MiB）+ b6c96 小模型（4.7 MiB）。它**不包含 Human SL 大模型**（`b18c384nbt-humanv0.bin.gz`，约 94.5 MiB）。需要人类风格档位时，请另外下载 `weiqi-human-sl-addon-windows-x64-v0.1.1.zip`，解压合并到 full 包根目录，最终得到 `engines/human-sl/b18c384nbt-humanv0.bin.gz`；重启应用即自动生效，无需命令行。
 
-每个资产旁都有 `.sha256`，另附 `SHA256SUMS.txt`。Windows 校验：`certutil -hashfile <file> SHA256`；Linux/macOS：`sha256sum -c <file>.sha256`。下文记录的尺寸与 SHA-256 即来自 v0.1.0 Release 资产。安装器未签名，SmartScreen 会提示「未知发布者」，详见 [docs/roadmap.md](docs/roadmap.md)。
+每个资产旁都有 `.sha256`，另附 `SHA256SUMS.txt`。Windows 校验：`certutil -hashfile <file> SHA256`；Linux/macOS：`sha256sum -c <file>.sha256`。下文记录的尺寸与 SHA-256 即来自 v0.1.1 Release 资产。安装器未签名，SmartScreen 会提示「未知发布者」，详见 [docs/roadmap.md](docs/roadmap.md)。
 
 ## 产品模型
 
@@ -322,7 +323,15 @@ weiqi engine remove --name katago
 - `engine add` 会先解析 `--cmd` 的第一个参数：绝对路径直接检查，裸程序名依次在 `WEIQI_ENGINE_PATH`、`PATH` 中查找；成功后打印解析路径、SHA-256 指纹与许可提示，找不到则拒绝写入。`engine list` 额外显示 `resolved` 路径或 `MISSING`。指纹只用于与官方发布值比对，不是可信签名。
 - `engine setup --url` 只接受 `https://`，必须同时给 64 位十六进制的 `--sha256` 与单层目录名 `--name`；调用系统 `curl` 下载后校验哈希，再解包（`tar`，zip 回退 `unzip`）并复用 `--from-dir` 的清单校验、握手试走与写配置。下载默认落在 `<配置目录>/downloads/<name>`，可用 `--dest` 改根目录；找不到 curl 或校验失败会给出离线导入指引。除该命令外客户端不会联网下载引擎。
 - 可选参数：`--visits`、`--time-ms`、`--threads`、`--playout-doubling`、`--backend cpu|gpu`、`--disable`；`--model` 仅用于校验与展示，不会自动追加到 argv。
-- Human SL：引擎命令必须包含 `-human-model <human-net>`，并在记录中写入 `--human-sl-profile`，例如：
+- Human SL（推荐，无需命令行）：下载 `weiqi-human-sl-addon-windows-x64-v0.1.1.zip`，解压到 full 包根目录（与 `weiqi-gui.exe` 同级），合并后的相对路径固定为：
+
+  ```text
+  <Weiqi>\engines\human-sl\manifest.json
+  <Weiqi>\engines\human-sl\b18c384nbt-humanv0.bin.gz
+  ```
+
+  应用会自动发现 `engines/*/manifest.json`；重启后 `human_5k`…`human_9d` 直接可用。删除 `engines/human-sl` 即可恢复。
+- Human SL（高级，手工接入）：引擎命令必须包含 `-human-model <human-net>`，并在记录中写入 `--human-sl-profile`，例如：
 
   ```bash
   weiqi engine add --name katago-human \
@@ -334,7 +343,7 @@ weiqi engine remove --name katago
   之后选择 `human_5k` 等档位即可使用对应 profile。
 - 配置位置：`$WEIQI_CONFIG_DIR/engines.json`；未设置时使用平台配置目录（Windows `%APPDATA%`、Unix `$XDG_CONFIG_HOME`、macOS `Application Support`）。
 - 写入采用同目录临时文件 + 重命名；非法 JSON 会先备份为 `engines.json.bak`，再使用默认配置并提示，不 panic。
-- 不自动下载、不打包任何引擎或模型；不打包/不链接 GPL 引擎（GNU Go/Pachi/Leela Zero 等只能由用户自备并通过通用 GTP 接入）。KataGo 代码为 MIT，模型权重需在下载前核对并记录其许可。
+- 客户端自身不自动联网下载；Release 的 full 包与 Human SL 扩展是预打包资产，由用户主动下载。不打包/不链接 GPL 引擎（GNU Go/Pachi/Leela Zero 等只能由用户自备并通过通用 GTP 接入）。KataGo 代码为 MIT，模型权重需在下载前核对并记录其许可。
 - 低配设备建议先用小模型（如 b6c96 级别，数 MB 到十几 MB）配低 visits；换更大模型前先确认内存、显存与许可。Human SL 模型体积较大，只在使用人类风格档位时下载。
 - 未安装或握手失败时，KataGo/Human SL 档位自动降级到最近的纯 Rust 档位并提示；对局前 TTY 下先提供三选一（设置/降级/取消），`--list-opponents` 会标记 `needs engine`。
 - 本项目**不自动下载**任何引擎或模型；M3.2 只增强本地发现与导入校验（可执行性、哈希指纹、许可展示），网络获取仍由用户自行完成。
@@ -466,7 +475,7 @@ pwsh -NoProfile -File packaging/deliver-full.ps1      # 先刷新 full 目录与
 pwsh -NoProfile -File packaging/build-installer.ps1   # 再产出安装器并自检
 ```
 
-安装器从 `local-engine/weiqi-full-cpu` 打包，产出 `dist/weiqi-setup-windows-x64-v0.1.0.exe`（12,822,586 字节 / 12.23 MiB，SHA-256 `0259a81c…3e6d`）与 `.sha256`。安装为当前用户（`%LOCALAPPDATA%\Programs\Weiqi`，无需管理员），创建桌面/开始菜单快捷方式与卸载项，自带 KataGo 与模型——首次使用不必再敲 CLI。脚本会静默安装到 `target/installer-verify`、验证两个 exe / 引擎清单 / HKCU 卸载项 / `version` / `engine setup --verify` / `weiqi-gui --version` / 安装文件哈希与源包一致，再静默卸载并确认目录与注册表项消失（14 项全过）；`-SkipVerify` 可跳过。
+安装器从 `local-engine/weiqi-full-cpu` 打包，产出 `dist/weiqi-setup-windows-x64-v0.1.1.exe`（12,822,586 字节 / 12.23 MiB，SHA-256 `0259a81c…3e6d`）与 `.sha256`。安装为当前用户（`%LOCALAPPDATA%\Programs\Weiqi`，无需管理员），创建桌面/开始菜单快捷方式与卸载项，自带 KataGo 与模型——首次使用不必再敲 CLI。脚本会静默安装到 `target/installer-verify`、验证两个 exe / 引擎清单 / HKCU 卸载项 / `version` / `engine setup --verify` / `weiqi-gui --version` / 安装文件哈希与源包一致，再静默卸载并确认目录与注册表项消失（14 项全过）；`-SkipVerify` 可跳过。
 
 安装器**未签名**，SmartScreen 会显示「未知发布者」；代码签名需要组织证书（外部条件，尚未提供）。静默安装：`weiqi-setup-…exe /S /D=C:\path`（`/D` 必须是最后一个参数且不加引号）；静默卸载：`uninstall.exe /S`。
 
@@ -510,7 +519,7 @@ weiqi engine test --name katago
 
 - **Windows x64**：本地实际构建并验证；默认 release 单二进制为 5,907,968 字节（约 5.63 MiB，2026-12-03，含内嵌 `weiqi-session` host），**超过**早期 5 MiB 目标，已记录待决策 feature gate/裁剪。full 包、lite 包与安装器均已实测。
 - **Linux / macOS**：由 Release workflow 在对应 runner 上构建 GUI + TUI 便携包；尚未做实机对局验收。
-- **三平台产物**：`release.yml` 已改为标签自动发布；首次 `v0.1.0` 触发的 Actions 结果以 Release 页为准。
+- **三平台产物**：`release.yml` 已改为标签自动发布；首次 `v0.1.1` 触发的 Actions 结果以 Release 页为准。
 - **CI 触发方式**：推送 `v*` 标签触发构建 + Release；`workflow_dispatch` 用已有标签重跑。需要 Actions 写权限（`contents: write`，`GITHUB_TOKEN` 自带）。
 
 ## 局域网对战（M4；内嵌 host 与手动 IP）

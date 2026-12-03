@@ -8,7 +8,8 @@
 - 纯 Rust 档位 30k–10k 离线可用；Windows full 包随附 KataGo v1.15.3 Eigen + b6c96，5k–`max` 开箱可用。
 - 局域网对战（M4）可用：内嵌 `weiqi host` 或独立 `weiqi-server` + 手动 IP；M5 互联网冻结。
 - 质量门（2026-12-03，Windows x64）：`cargo fmt --check`、`cargo clippy -D warnings`、`cargo test --workspace`（949 passed / 0 failed / 8 ignored）通过；full/lite 交付脚本 `pass=15 fail=0`，安装器 `pass=14 fail=0`。
-- 2026-12-03 已发布 [v0.1.0](https://github.com/31i45/Weiqi/releases/tag/v0.1.0)：Windows full / lite / 安装器 + Linux / macOS 便携包，全部附带 `.sha256` 与 `SHA256SUMS.txt`。已实测下载的 full 包：`engine setup --verify` 15 个文件通过、`weiqi-gui --version` 正常，干净配置下 `dan_1d`/`max` 显示 available。
+- 2026-12-03 已发布 v0.1.0：Windows full / lite / 安装器 + Linux / macOS 便携包，全部附带 `.sha256` 与 `SHA256SUMS.txt`。已实测下载的 full 包：`engine setup --verify` 15 个文件通过、`weiqi-gui --version` 正常，干净配置下 `dan_1d`/`max` 显示 available。
+- 2026-12-03 已发布 [v0.1.1](https://github.com/31i45/Weiqi/releases/tag/v0.1.1)：新增独立的 Human SL 扩展资产 `weiqi-human-sl-addon-windows-x64-v0.1.1.zip`（约 94.5 MiB）。用户只需解压合并到 full 包根目录，`human_5k`–`human_9d` 自动可用，无需命令行。
 
 ## 发布与分发
 
@@ -20,6 +21,7 @@
 
 ## 棋力与校准
 
+- [x] **Human SL 分发**：模型不再塞进 full zip，而是作为独立 Release 资产；`engines/*/manifest.json` 自动发现，解压合并即可用。
 - [ ] **Human SL 档位顺序**：2026-12-03 实测 9 路 3 对 × 20 局胜率为 40.0% / 75.0% / 40.0%，顺序非单调；需要更多对局与参数校准，暂不映射人类段位。
 - [ ] **纯 Rust 上限**：诚实估算约 10k，且没有段位锚点表；`kyu_5k` 及以上需要 KataGo/Human SL。
 - [ ] **更大的模型 / GPU**：full 包只带 CPU/Eigen 与小模型；GPU 用户自行准备 CUDA/cuDNN 或通过 `weiqi engine setup` 导入。

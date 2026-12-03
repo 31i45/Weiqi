@@ -10,6 +10,7 @@
 | `weiqi-lite` | 单个 Rust `weiqi` 二进制（`--no-default-features` 构建，不含 `external-engine` / `http-engine` 适配器与图形界面） | 5.37 MiB 二进制（5,630,976 字节）/ 2.22 MiB ZIP（2,330,973 字节） | 零安装、断网保底，仅纯 Rust 档位；计分可用本地保守死子建议；需 KataGo 请用 full 包或自行带 feature 重建 |
 | `weiqi-full-cpu` | lite（`weiqi` TUI + `weiqi-gui` 原生窗口）+ KataGo CPU/Eigen 可执行文件 + 运行库 + 小模型 + `default.cfg` + `LICENSES/` + `engines/manifest.json` | 32,357,883 字节解包（20 个文件）/ 16,319,652 字节 ZIP（15.56 MiB） | 解压即用；启动时校验 SHA-256 |
 | `weiqi-setup` | 上述 full 目录的单文件 NSIS 安装器（当前用户安装、快捷方式、卸载器） | 12,822,586 字节（12.23 MiB）EXE | 未签名；脚本自检静默安装/卸载 |
+| `weiqi-human-sl-addon` | 独立 Release 资产：Human SL 模型 + `engines/human-sl/manifest.json` + 许可/说明 | 约 94.5 MiB ZIP | 不并入 full zip；用户解压合并到 full 包根目录即可自动发现 |
 
 GPU、Human SL 与大模型包可沿用同一布局另行组装；**任何包都不打包 CUDA/cuDNN 运行时**，
 GPU 用户自行安装驱动/运行时，或通过 `weiqi engine setup` 导入自带构建。
@@ -156,8 +157,8 @@ pwsh -NoProfile -File packaging/deliver-full.ps1
 
 脚本会重建 release 并刷新 full 包（TUI + GUI 两个 exe），产出：
 
-- `dist/weiqi-full-cpu-windows-x64-v0.1.0.zip`：16,319,652 字节（15.56 MiB），含 `weiqi.exe` 与 `weiqi-gui.exe`，SHA-256 `13be91041613e428b97392df5971a6da8e5d1499c2762a316cc70326fa065794`；ZIP 内 20 个文件共 32,357,883 字节
-- `dist/weiqi-lite-windows-x64-v0.1.0.zip`：2,330,973 字节（2.22 MiB），仅 `weiqi.exe`，SHA-256 `dc82ec140a2e68bf183e5a4bd008b262b6611d8659675ff500feb814973bd466`；ZIP 内 2 个文件共 5,631,210 字节
+- `dist/weiqi-full-cpu-windows-x64-v0.1.1.zip`：16,319,652 字节（15.56 MiB），含 `weiqi.exe` 与 `weiqi-gui.exe`，SHA-256 `13be91041613e428b97392df5971a6da8e5d1499c2762a316cc70326fa065794`；ZIP 内 20 个文件共 32,357,883 字节
+- `dist/weiqi-lite-windows-x64-v0.1.1.zip`：2,330,973 字节（2.22 MiB），仅 `weiqi.exe`，SHA-256 `dc82ec140a2e68bf183e5a4bd008b262b6611d8659675ff500feb814973bd466`；ZIP 内 2 个文件共 5,631,210 字节
 
 每个 zip 旁生成 `.sha256`；脚本随后解压到临时目录验证两个 exe 的 version、档位可用性、
 `engine setup --verify`、GUI `--version`（重定向输出精确匹配 `weiqi-gui 0.1.0 (protocol 3)`）、
@@ -172,7 +173,7 @@ pwsh -NoProfile -File packaging/build-installer.ps1
 
 需要 NSIS 3（`winget install NSIS.NSIS`，或已在 `C:\Program Files (x86)\NSIS`）。脚本读取
 `local-engine/weiqi-full-cpu`，编译 `installer.nsi`，产出
-`dist/weiqi-setup-windows-x64-v0.1.0.exe`（12,822,586 字节 / 12.23 MiB，SHA-256
+`dist/weiqi-setup-windows-x64-v0.1.1.exe`（12,822,586 字节 / 12.23 MiB，SHA-256
 `0259a81c45ea8e721c19d8cb330e480ef5bcfdbbddbbf50cb26fc04407e43e6d`）与 `.sha256`。
 
 安装行为：当前用户安装（`%LOCALAPPDATA%\Programs\Weiqi`，不需要管理员），创建桌面与开始菜单

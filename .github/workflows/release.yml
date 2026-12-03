@@ -19,6 +19,9 @@ env:
   KATAGO_SHA256: 9f73203373b6d4795bae9ad4b5e36fb83dc3cf3f1c56ea5f086656b7a174d240
   MODEL_URL: https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b6c96-s175395328-d26788732.txt.gz
   MODEL_SHA256: 48d6754de3c4754f95bf6a5ca40957a49e5e915aaaeede133a17b9ccf8fa5fcb
+  # Human SL 作为独立资产发布，不放进 full zip。
+  HUMAN_MODEL_URL: https://github.com/lightvector/KataGo/releases/download/v1.15.0/b18c384nbt-humanv0.bin.gz
+  HUMAN_MODEL_SHA256: 637746e44f0efe00ad1245a50aa9bbf0716efe364c43965ead97bd6835d84ab5
 
 permissions:
   contents: read
@@ -188,6 +191,14 @@ jobs:
       - name: Build installer and run silent install/uninstall checks
         shell: pwsh
         run: ./packaging/build-installer.ps1 -FullDir dist/weiqi-full-cpu -OutputDir dist
+      - name: Build Human SL add-on as a separate asset
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          ./packaging/assemble-human-sl.ps1 `
+            -FullDir dist/weiqi-full-cpu -OutputDir dist `
+            -ModelUrl $env:HUMAN_MODEL_URL -ModelSha256 $env:HUMAN_MODEL_SHA256 `
+            -Verify
       - name: Upload full package
         uses: actions/upload-artifact@v4
         with:
@@ -197,6 +208,8 @@ jobs:
             dist/weiqi-full-cpu-*.zip.sha256
             dist/weiqi-setup-*.exe
             dist/weiqi-setup-*.exe.sha256
+            dist/weiqi-human-sl-addon-*.zip
+            dist/weiqi-human-sl-addon-*.zip.sha256
           if-no-files-found: error
 
   release:
