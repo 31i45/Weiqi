@@ -1,0 +1,10 @@
+{
+  "type": "play",
+  "game_id": "g-1",
+  "seq": 42,
+  "mov": {
+    "type": "play",
+    "x": 15,
+    "y": 3
+  }
+}

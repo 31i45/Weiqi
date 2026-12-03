@@ -1,0 +1,19 @@
+[package]
+name = "weiqi-ai"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "围棋启发式 AI 引擎"
+
+[dependencies]
+weiqi-core = { workspace = true }
+weiqi-engine = { workspace = true }
+rand = "0.9"
+
+[[bench]]
+name = "decision"
+harness = false
+
+[lints]
+workspace = true

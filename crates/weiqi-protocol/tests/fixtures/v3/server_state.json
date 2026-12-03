@@ -1,0 +1,29 @@
+{
+  "type": "state",
+  "game_id": "g-1",
+  "seq": 42,
+  "mov_number": 42,
+  "to_move": "white",
+  "last_move": {
+    "type": "play",
+    "x": 3,
+    "y": 15
+  },
+  "captures": { "black": 1, "white": 0 },
+  "clocks": {
+    "black": {
+      "main_left_secs": 598,
+      "byoyomi_left_secs": 30,
+      "periods_left": 3,
+      "in_byoyomi": false
+    },
+    "white": {
+      "main_left_secs": 600,
+      "byoyomi_left_secs": 30,
+      "periods_left": 3,
+      "in_byoyomi": false
+    },
+    "to_move": "white",
+    "unlimited": false
+  }
+}

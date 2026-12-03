@@ -1,0 +1,48 @@
+[package]
+name = "weiqi-client"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "围棋 CLI/TUI 客户端"
+
+[[bin]]
+name = "weiqi"
+path = "src/main.rs"
+
+[[bench]]
+name = "render"
+harness = false
+
+[features]
+default = ["external-engine", "http-engine"]
+external-engine = ["dep:weiqi-engine-remote"]
+http-engine = ["dep:weiqi-engine-http"]
+
+[dependencies]
+weiqi-core = { workspace = true }
+weiqi-protocol = { workspace = true }
+weiqi-identity = { workspace = true }
+weiqi-ai = { workspace = true }
+weiqi-bot = { workspace = true }
+weiqi-engine = { workspace = true }
+weiqi-engine-remote = { workspace = true, optional = true }
+weiqi-engine-http = { workspace = true, optional = true }
+weiqi-sgf = { workspace = true }
+weiqi-session = { workspace = true }
+ratatui = "0.30"
+unicode-width = "0.2"
+clap = { version = "4", features = ["derive"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time"] }
+tokio-tungstenite = "0.30"
+futures-util = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+anyhow = "1"
+
+[dev-dependencies]
+stats_alloc = "0.1.10"
+
+[lints]
+workspace = true

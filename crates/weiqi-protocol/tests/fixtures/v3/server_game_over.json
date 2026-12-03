@@ -1,0 +1,11 @@
+{
+  "type": "game_over",
+  "game_id": "g-1",
+  "seq": 43,
+  "result": {
+    "winner": "white",
+    "reason": "double_pass",
+    "black_score": 3.0,
+    "white_score": 10.5
+  }
+}

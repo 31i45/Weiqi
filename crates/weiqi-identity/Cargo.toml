@@ -1,0 +1,20 @@
+[package]
+name = "weiqi-identity"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "免注册身份：设备密钥、PlayerId 与机器码"
+
+[dependencies]
+base64 = "0.23.1"
+blake3 = "1.8.8"
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+machine-uid = "0.6.0"
+rand_core = { version = "0.6", features = ["getrandom"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+thiserror = "2.0.21"
+
+[lints]
+workspace = true

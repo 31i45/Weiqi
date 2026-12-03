@@ -1,0 +1,30 @@
+# 构建产物
+/target
+/dist
+/local-engine
+target/smoke-config/
+**/*.rs.bk
+
+# 本地规划与证据（仅保留在本机，不入库）
+.trae/
+.screenshots/
+
+# 本地身份与配置（绝不入库）
+identity.json
+**/identity.json
+
+# 日志与调试产物
+*.log
+*.pdb
+*.dSYM
+
+# 环境变量
+.env
+.env.*
+
+# 编辑器 / 系统
+.idea/
+.vscode/
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db

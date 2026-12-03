@@ -1,0 +1,11 @@
+{
+  "type": "hello",
+  "min_version": 3,
+  "max_version": 3,
+  "public_key": "5HueCGU8rMjxEXxiPuD5BDku4MkFqeZyd4dZ1jvhTVqvbTLvyTJ",
+  "machine_code_hash": "9f86d081884c7d659a2feaa0c55ad015",
+  "display_name": "alice",
+  "client_name": "weiqi",
+  "client_version": "0.1.0",
+  "capabilities": ["resume", "history"]
+}

@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  check:
+    name: Check (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Install Linux audio dev packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev pkg-config
+      - name: Dependency boundaries
+        if: runner.os == 'Linux'
+        run: |
+          set -eu
+          check_deps() {
+            file="$1"
+            forbidden="$2"
+            if awk '/^\[dependencies\]/{flag=1;next}/^\[/{flag=0}flag' "$file" |
+              grep -Eq "$forbidden"; then
+              echo "forbidden dependency ($forbidden) in $file"
+              exit 1
+            fi
+          }
+          check_deps crates/weiqi-core/Cargo.toml '^weiqi-'
+          check_deps crates/weiqi-engine/Cargo.toml '^weiqi-(protocol|server|client|ai|sgf|engine-remote)'
+          check_deps crates/weiqi-engine-remote/Cargo.toml '^weiqi-(protocol|server|client|ai|sgf)'
+          check_deps crates/weiqi-engine-http/Cargo.toml '^weiqi-(protocol|server|client|ai|sgf|engine-remote)'
+          check_deps crates/weiqi-session/Cargo.toml '^weiqi-(server|client|ai|engine|engine-remote|sgf)'
+          check_deps crates/weiqi-server/Cargo.toml '^weiqi-(client|ai|engine|engine-remote|sgf)'
+          check_deps crates/weiqi-client/Cargo.toml '^weiqi-server'
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Clippy (external-engine)
+        run: cargo clippy --workspace --all-targets --features weiqi-client/external-engine -- -D warnings
+      - name: Test
+        run: cargo test --workspace
+      - name: Test (external-engine)
+        run: cargo test --workspace --features weiqi-client/external-engine
+      - name: Check (lite, no default features)
+        run: cargo check -p weiqi-client --no-default-features
+      - name: Smoke version
+        run: cargo run -p weiqi-client -- version
+      - name: Bench budgets
+        if: runner.os == 'Linux'
+        run: |
+          cargo bench -p weiqi-ai
+          cargo bench -p weiqi-client --bench render
+
+  deny:
+    name: Licenses & advisories
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check licenses bans sources advisories

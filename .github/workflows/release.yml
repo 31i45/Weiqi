@@ -1,0 +1,225 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to rebuild and publish (e.g. v0.1.0)"
+        required: true
+        type: string
+
+env:
+  CARGO_TERM_COLOR: always
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+  # 固定输入：升级 KataGo 或模型时必须同时更新 URL 与 SHA-256。
+  KATAGO_URL: https://github.com/lightvector/KataGo/releases/download/v1.15.3/katago-v1.15.3-eigen-windows-x64.zip
+  KATAGO_SHA256: 9f73203373b6d4795bae9ad4b5e36fb83dc3cf3f1c56ea5f086656b7a174d240
+  MODEL_URL: https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b6c96-s175395328-d26788732.txt.gz
+  MODEL_SHA256: 48d6754de3c4754f95bf6a5ca40957a49e5e915aaaeede133a17b9ccf8fa5fcb
+
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    name: Portable ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            name: linux-x64
+          - os: macos-latest
+            name: macos-arm64
+          - os: windows-latest
+            name: windows-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install GUI build dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libx11-dev libxcursor-dev \
+            libxrandr-dev libxi-dev libgl1-mesa-dev libxcb-render0-dev \
+            libxcb-shape0-dev libxcb-xfixes0-dev libasound2-dev pkg-config
+      - name: Build TUI and GUI
+        run: cargo build --release -p weiqi-client -p weiqi-gui
+      - name: Smoke (Unix)
+        if: runner.os != 'Windows'
+        run: |
+          ./target/release/weiqi version
+          ./target/release/weiqi local --list-opponents >/dev/null
+          ./target/release/weiqi-gui --version
+      - name: Smoke (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & target/release/weiqi.exe version
+          if ($LASTEXITCODE -ne 0) { throw "weiqi version failed" }
+          & target/release/weiqi.exe local --list-opponents | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "weiqi --list-opponents failed" }
+          $out = Join-Path $env:RUNNER_TEMP "gui-version.out"
+          $p = Start-Process -FilePath "target/release/weiqi-gui.exe" -ArgumentList "--version" `
+            -Wait -PassThru -RedirectStandardOutput $out
+          $text = Get-Content -LiteralPath $out -Raw
+          if ($p.ExitCode -ne 0 -or $text -notmatch "weiqi-gui") { throw "weiqi-gui --version failed: $text" }
+      - name: Package (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          zip -j "dist/weiqi-portable-${{ matrix.name }}-${RELEASE_TAG}.zip" \
+            target/release/weiqi target/release/weiqi-gui README.md LICENSE
+          hash=$(sha256sum "dist/weiqi-portable-${{ matrix.name }}-${RELEASE_TAG}.zip" | awk '{print $1}')
+          printf '%s  %s\n' "$hash" "weiqi-portable-${{ matrix.name }}-${RELEASE_TAG}.zip" \
+            > "dist/weiqi-portable-${{ matrix.name }}-${RELEASE_TAG}.zip.sha256"
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $zip = "dist/weiqi-portable-windows-x64-$env:RELEASE_TAG.zip"
+          Compress-Archive -Path target/release/weiqi.exe, target/release/weiqi-gui.exe, README.md, LICENSE `
+            -DestinationPath $zip -Force
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  $(Split-Path $zip -Leaf)" | Out-File "$zip.sha256" -Encoding ascii
+      - name: Upload portable package
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.name }}
+          path: dist/*
+          if-no-files-found: error
+
+  lite:
+    name: Lite Windows package
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build lite TUI
+        run: cargo build --release -p weiqi-client --no-default-features
+      - name: Package lite zip
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force dist | Out-Null
+          @"
+          Weiqi lite (TUI only)
+
+          Run: weiqi.exe local --opponent novice_20k
+          This build has no external engine adapter and no KataGo. It plays the
+          pure-Rust ladder (30k-10k) offline. For 5k and stronger, download the
+          full package instead.
+          "@ | Out-File dist/README.txt -Encoding utf8
+          $zip = "dist/weiqi-lite-windows-x64-$env:RELEASE_TAG.zip"
+          Compress-Archive -Path target/release/weiqi.exe, dist/README.txt -DestinationPath $zip -Force
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  $(Split-Path $zip -Leaf)" | Out-File "$zip.sha256" -Encoding ascii
+      - name: Upload lite package
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-windows-lite
+          path: dist/*
+          if-no-files-found: error
+
+  full:
+    name: Full Windows package (GUI + KataGo)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check tag matches workspace version
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $match = [regex]::Match((Get-Content Cargo.toml -Raw), '(?m)^version\s*=\s*"([^"]+)"')
+          if (-not $match.Success) { throw "workspace version not found" }
+          $expected = "v" + $match.Groups[1].Value
+          if ($env:RELEASE_TAG -ne $expected) { throw "tag $env:RELEASE_TAG does not match workspace $expected" }
+      - name: Build TUI and GUI
+        run: cargo build --release -p weiqi-client -p weiqi-gui
+      - name: Assemble full package with pinned KataGo + model
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          ./packaging/assemble-full.ps1 `
+            -KataGoUrl $env:KATAGO_URL -KataGoSha256 $env:KATAGO_SHA256 `
+            -ModelUrl $env:MODEL_URL -ModelSha256 $env:MODEL_SHA256 `
+            -OutputDir dist/weiqi-full-cpu
+      - name: Verify manifest and GUI entry
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & dist/weiqi-full-cpu/weiqi.exe engine setup --verify dist/weiqi-full-cpu
+          if ($LASTEXITCODE -ne 0) { throw "engine setup --verify failed" }
+          $out = Join-Path $env:RUNNER_TEMP "full-gui-version.out"
+          $p = Start-Process -FilePath "dist/weiqi-full-cpu/weiqi-gui.exe" -ArgumentList "--version" `
+            -Wait -PassThru -RedirectStandardOutput $out
+          $text = Get-Content -LiteralPath $out -Raw
+          if ($p.ExitCode -ne 0 -or $text -notmatch "protocol 3") {
+            throw "weiqi-gui --version failed: $text"
+          }
+      - name: Package full zip
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = "dist/weiqi-full-cpu-windows-x64-$env:RELEASE_TAG.zip"
+          Compress-Archive -Path dist/weiqi-full-cpu/* -DestinationPath $zip -Force
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  $(Split-Path $zip -Leaf)" | Out-File "$zip.sha256" -Encoding ascii
+      - name: Install NSIS
+        run: choco install nsis -y --no-progress
+      - name: Build installer and run silent install/uninstall checks
+        shell: pwsh
+        run: ./packaging/build-installer.ps1 -FullDir dist/weiqi-full-cpu -OutputDir dist
+      - name: Upload full package
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-windows-full
+          path: |
+            dist/weiqi-full-cpu-*.zip
+            dist/weiqi-full-cpu-*.zip.sha256
+            dist/weiqi-setup-*.exe
+            dist/weiqi-setup-*.exe.sha256
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: [portable, lite, full]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: package-*
+          merge-multiple: true
+      - name: Aggregate SHA256SUMS.txt
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum *.zip *.exe > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release view "$RELEASE_TAG" >/dev/null 2>&1 ||
+            gh release create "$RELEASE_TAG" --title "Weiqi $RELEASE_TAG" --generate-notes
+          gh release upload "$RELEASE_TAG" dist/* --clobber

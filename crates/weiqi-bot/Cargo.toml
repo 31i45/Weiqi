@@ -1,0 +1,19 @@
+[package]
+name = "weiqi-bot"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "围棋对手档位、走子策略与纯 Rust 校准"
+
+[dependencies]
+weiqi-core = { workspace = true }
+weiqi-engine = { workspace = true }
+weiqi-ai = { workspace = true }
+rand = "0.9"
+
+[dev-dependencies]
+weiqi-engine-remote = { workspace = true }
+
+[lints]
+workspace = true

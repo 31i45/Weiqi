@@ -1,0 +1,35 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "crates/weiqi-session"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+authors = ["Weiqi contributors"]
+description = "无注册的纯 Rust 围棋对战程序"
+
+[workspace.dependencies]
+weiqi-core = { path = "crates/weiqi-core" }
+weiqi-protocol = { path = "crates/weiqi-protocol" }
+weiqi-client = { path = "crates/weiqi-client" }
+weiqi-identity = { path = "crates/weiqi-identity" }
+weiqi-session = { path = "crates/weiqi-session" }
+weiqi-engine = { path = "crates/weiqi-engine" }
+weiqi-engine-remote = { path = "crates/weiqi-engine-remote" }
+weiqi-engine-http = { path = "crates/weiqi-engine-http" }
+weiqi-ai = { path = "crates/weiqi-ai" }
+weiqi-bot = { path = "crates/weiqi-bot" }
+weiqi-sgf = { path = "crates/weiqi-sgf" }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

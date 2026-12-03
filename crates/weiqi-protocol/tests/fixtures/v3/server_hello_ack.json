@@ -1,0 +1,7 @@
+{
+  "type": "hello_ack",
+  "version": 3,
+  "server_time_ms": 1795843200000,
+  "challenge_nonce": "nonce-1",
+  "capabilities": ["resume", "history"]
+}

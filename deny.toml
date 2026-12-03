@@ -1,0 +1,27 @@
+# 许可与依赖来源策略（architecture.md §7.4 / ADR 011）。
+#
+# 只允许宽松许可进入默认依赖图；GPL/AGPL 等强 copyleft 一律拒绝。
+# 运行：cargo deny check licenses bans sources
+# advisories 需要联网拉取 RustSec 数据库，作为 CI 独立任务执行。
+
+[licenses]
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+    # egui 内置默认字体（epaint_default_fonts）：SIL OFL 1.1 与 Ubuntu 字体许可。
+    "OFL-1.1",
+    "Ubuntu-font-1.0",
+]
+confidence-threshold = 0.8
+
+[bans]
+multiple-versions = "warn"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

@@ -1,0 +1,21 @@
+{
+  "type": "clock",
+  "game_id": "g-1",
+  "seq": 42,
+  "clocks": {
+    "black": {
+      "main_left_secs": 597,
+      "byoyomi_left_secs": 30,
+      "periods_left": 3,
+      "in_byoyomi": false
+    },
+    "white": {
+      "main_left_secs": 600,
+      "byoyomi_left_secs": 30,
+      "periods_left": 3,
+      "in_byoyomi": false
+    },
+    "to_move": "white",
+    "unlimited": false
+  }
+}

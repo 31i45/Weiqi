@@ -1,0 +1,29 @@
+[package]
+name = "weiqi-gui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "围棋本地人机原生 GUI"
+
+[[bin]]
+name = "weiqi-gui"
+path = "src/main.rs"
+
+[dependencies]
+eframe = { version = "0.37", default-features = false, features = [
+    "glow",
+    "default_fonts",
+] }
+weiqi-core = { workspace = true }
+weiqi-client = { workspace = true }
+weiqi-protocol = { workspace = true }
+weiqi-ai = { workspace = true }
+weiqi-bot = { workspace = true }
+weiqi-engine = { workspace = true }
+weiqi-sgf = { workspace = true }
+rfd = "0.15"
+cpal = "0.18.2"
+
+[lints]
+workspace = true

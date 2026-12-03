@@ -1,0 +1,15 @@
+[package]
+name = "weiqi-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "围棋规则引擎（纯逻辑，无 IO）"
+
+[dependencies]
+
+[dev-dependencies]
+proptest = "1"
+
+[lints]
+workspace = true

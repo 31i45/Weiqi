@@ -1,0 +1,23 @@
+[package]
+name = "weiqi-session"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "可嵌入的权威会话与对局状态机"
+
+[dependencies]
+weiqi-core = { workspace = true }
+weiqi-protocol = { workspace = true }
+weiqi-identity = { workspace = true }
+axum = { version = "0.8", features = ["ws"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "signal"] }
+tower-http = { version = "0.6", features = ["trace"] }
+tracing = "0.1"
+serde_json = "1"
+futures-util = "0.3"
+base64 = "0.23"
+rand_core = { version = "0.6", features = ["getrandom"] }
+
+[lints]
+workspace = true

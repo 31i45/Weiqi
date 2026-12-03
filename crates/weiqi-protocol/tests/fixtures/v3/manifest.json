@@ -1,0 +1,22 @@
+{
+  "protocol_version": 3,
+  "fixtures": [
+    { "file": "client_hello.json", "direction": "client_to_server", "type": "hello" },
+    { "file": "client_auth_response.json", "direction": "client_to_server", "type": "auth_response" },
+    { "file": "client_queue_join.json", "direction": "client_to_server", "type": "queue_join" },
+    { "file": "client_leave_queue.json", "direction": "client_to_server", "type": "leave_queue" },
+    { "file": "client_play.json", "direction": "client_to_server", "type": "play" },
+    { "file": "client_resume.json", "direction": "client_to_server", "type": "resume" },
+    { "file": "client_ping.json", "direction": "client_to_server", "type": "ping" },
+    { "file": "server_hello_ack.json", "direction": "server_to_client", "type": "hello_ack" },
+    { "file": "server_match_found.json", "direction": "server_to_client", "type": "match_found" },
+    { "file": "server_game_start.json", "direction": "server_to_client", "type": "game_start" },
+    { "file": "server_state.json", "direction": "server_to_client", "type": "state" },
+    { "file": "server_clock.json", "direction": "server_to_client", "type": "clock" },
+    { "file": "server_move_accepted.json", "direction": "server_to_client", "type": "move_accepted" },
+    { "file": "server_resumed.json", "direction": "server_to_client", "type": "resumed" },
+    { "file": "server_game_over.json", "direction": "server_to_client", "type": "game_over" },
+    { "file": "server_error.json", "direction": "server_to_client", "type": "error" },
+    { "file": "server_pong.json", "direction": "server_to_client", "type": "pong" }
+  ]
+}

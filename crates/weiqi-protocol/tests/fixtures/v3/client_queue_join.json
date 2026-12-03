@@ -1,0 +1,11 @@
+{
+  "type": "queue_join",
+  "board_size": 19,
+  "ruleset": "chinese",
+  "komi": 7.5,
+  "time_control": {
+    "main_secs": 600,
+    "byoyomi_secs": 30,
+    "periods": 3
+  }
+}

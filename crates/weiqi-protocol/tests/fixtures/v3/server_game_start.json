@@ -1,0 +1,39 @@
+{
+  "type": "game_start",
+  "game_id": "g-1",
+  "config": {
+    "board_size": 19,
+    "komi": 7.5,
+    "ruleset": "chinese",
+    "time_control": {
+      "main_secs": 600,
+      "byoyomi_secs": 30,
+      "periods": 3
+    }
+  },
+  "your_color": "black",
+  "moves": [],
+  "state": {
+    "seq": 0,
+    "mov_number": 0,
+    "to_move": "black",
+    "last_move": null,
+    "captures": { "black": 0, "white": 0 },
+    "clocks": {
+      "black": {
+        "main_left_secs": 600,
+        "byoyomi_left_secs": 30,
+        "periods_left": 3,
+        "in_byoyomi": false
+      },
+      "white": {
+        "main_left_secs": 600,
+        "byoyomi_left_secs": 30,
+        "periods_left": 3,
+        "in_byoyomi": false
+      },
+      "to_move": "black",
+      "unlimited": false
+    }
+  }
+}
