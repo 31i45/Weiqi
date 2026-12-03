@@ -207,7 +207,9 @@ impl DeviceIdentity {
 
     /// 首次创建身份并原子写入文件。
     fn create(path: &Path) -> Result<Self, IdentityError> {
-        let signing_key = SigningKey::generate(&mut OsRng);
+        let mut secret = [0u8; 32];
+        OsRng.fill_bytes(&mut secret);
+        let signing_key = SigningKey::from_bytes(&secret);
         let public_key = signing_key.verifying_key().to_bytes();
         let player_id = PlayerId::from_public_key(&public_key);
         let display_name = format!("player-{player_id}");
@@ -531,7 +533,9 @@ mod tests {
         DeviceIdentity::load_or_create_in(dir.path()).expect("create identity");
         let path = DeviceIdentity::identity_path(dir.path());
 
-        let other = SigningKey::generate(&mut OsRng);
+        let mut other_secret = [0u8; 32];
+        OsRng.fill_bytes(&mut other_secret);
+        let other = SigningKey::from_bytes(&other_secret);
         let mut value: serde_json::Value =
             serde_json::from_str(&std::fs::read_to_string(&path).expect("read identity"))
                 .expect("parse identity");

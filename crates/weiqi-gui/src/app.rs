@@ -321,9 +321,11 @@ pub fn gallery_warning_summary(count: usize, lang: Language) -> String {
 pub fn gallery_warning_detail(warning: &str) -> String {
     let rest = warning.strip_prefix("skipping ").unwrap_or(warning);
     let (path, reason) = rest.split_once(": ").unwrap_or((rest, ""));
-    let name = std::path::Path::new(path)
-        .file_name()
-        .and_then(|name| name.to_str())
+    // 警告串可能来自任意平台，按 `/` 与 `\\` 两种分隔符取文件名。
+    let name = path
+        .rsplit(['/', '\\'])
+        .next()
+        .filter(|name| !name.is_empty())
         .unwrap_or(path);
     if reason.is_empty() {
         name.to_owned()
