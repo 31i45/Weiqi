@@ -7,7 +7,7 @@
 | 产物 | 内容 | 体积 | 获取方式 |
 | --- | --- | --- | --- |
 | `weiqi-lite` | 单个 Rust 二进制（默认含 `external-engine` + `http-engine` 接入代码） | 约 4–6 MB | 直接下载/复制，零安装、断网可玩 |
-| `weiqi-full-cpu` | lite + KataGo CPU/Eigen + 小模型 + 默认 cfg + 运行库 + `LICENSES/` + `engines/manifest.json` | 解包 32,282,469 字节（约 30.8 MiB） | `packaging/assemble-full.{ps1,sh}` 用官方 release 现场组装 |
+| `weiqi-full-cpu` | lite + KataGo CPU/Eigen + 小模型 + 默认 cfg + 运行库 + `LICENSES/` + `engines/manifest.json` | 解包 32,357,883 字节（约 30.9 MiB） | `packaging/assemble-full.{ps1,sh}` 用官方 release 现场组装 |
 
 - 仓库与 CI **不提交** KataGo 二进制或模型；Release workflow 在 tag 发布时用固定 URL + SHA-256 下载官方 KataGo 与 b6c96 模型并现场组装 full 包。
 - 任何包都不打包 CUDA/cuDNN/OpenCL 运行时；GPU 用户自行安装或通过 setup 导入自带构建。

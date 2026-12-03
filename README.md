@@ -13,7 +13,7 @@
 | `weiqi-lite-windows-x64-v0.1.0.zip` | Windows x64 | 仅终端版 `weiqi.exe`，零安装、断网保底（纯 Rust 档位） |
 | `weiqi-portable-<platform>-v0.1.0.zip` | Linux / macOS | 终端版 + 图形界面，不含 KataGo；纯 Rust 档位可玩 |
 
-每个资产旁都有 `.sha256`，另附 `SHA256SUMS.txt`。Windows 校验：`certutil -hashfile <file> SHA256`；Linux/macOS：`sha256sum -c <file>.sha256`。Release 资产由 CI 重新构建，其 SHA-256 与下文「本机实测」的本地构建不同，请以 Release 页的 `.sha256` / `SHA256SUMS.txt` 为准。安装器未签名，SmartScreen 会提示「未知发布者」，详见 [docs/roadmap.md](docs/roadmap.md)。
+每个资产旁都有 `.sha256`，另附 `SHA256SUMS.txt`。Windows 校验：`certutil -hashfile <file> SHA256`；Linux/macOS：`sha256sum -c <file>.sha256`。下文记录的尺寸与 SHA-256 即来自 v0.1.0 Release 资产。安装器未签名，SmartScreen 会提示「未知发布者」，详见 [docs/roadmap.md](docs/roadmap.md)。
 
 ## 产品模型
 
@@ -108,7 +108,7 @@ full 包同时带两个入口：终端版 `weiqi.exe` 与原生窗口 `weiqi-gui
 - **对局内学习辅助**：`h` 请求当前局面分析，只展示前 3 个候选、不自动落子；KataGo 显示胜率/目差，纯 Rust 显示启发式分数标签。`u` 回退人类与 AI 各一手，棋盘/提子/劫/手数一致，已用时间不退还；仅本地模式可用。
 - **A12 已解决**：`weiqi-core` 提供单点模拟 API，`weiqi-ai` 候选评分不再为每个候选克隆整局 `GameState`；固定配置与种子的走子结果保持不变。
 - **性能与稳定性门（M3.1）**：19 路满盘渲染实测 avg 0.24ms / max 0.39ms（预算 16ms）；复盘整局常驻内存 400 手 966 KiB、722 手 2530 KiB（预算 4 MiB）。复盘快照改用 `GameState::position_snapshot`，只丢弃超级劫集合；引擎线程内 panic 先由 `FallbackEngine` 接管并永久降级到纯 Rust，`EngineService` 作为第二层保险，不拖垮对局进程。
-- **离线分发（M3.3）**：默认 release 单二进制（Windows x64 本轮实测 5.60 MiB / 5,873,664 字节）无运行时依赖，复制即可在断网机器运行；`engine discover` 支持把引擎直接放进 `<配置目录>/engines/`。详见下文「离线分发与断网验收」。
+- **离线分发（M3.3）**：默认 release 单二进制（Windows x64 本轮实测 5.63 MiB / 5,907,968 字节）无运行时依赖，复制即可在断网机器运行；`engine discover` 支持把引擎直接放进 `<配置目录>/engines/`。详见下文「离线分发与断网验收」。
 - **规则与计分**：中国区域法（默认）与日本数目法（地域 + 提子 + 死子 + 贴目）；5–19 路；让子 2–9 子与自由摆子（白先、贴目正确）；双 Pass 在本地进入死子协商，服务端仍立即结算。进入计分时先用本地保守检查预填死子并在状态栏说明数量；「建议死子」优先使用 KataGo 归属图，没有外部引擎时退回 `GameState::suggest_dead_stones()` 的本地保守检查（无眼、被单色围住且对方气数占优），结果始终可手动修正。
 - **时间制**：不限时 / 绝对限时 / 读秒（主时限 + 每手读秒 + 次数）/ Fischer / 加拿大；时钟快照 v2，自动存档 v1→v2 迁移。
 - **SGF 全量兼容**：`weiqi-sgf` 支持中国/日本、让子（HA/AB）、摆子（AB/AW/AE）、`PL`、`KM`、`RU`、2–52 路、分支与注释；棋谱库与复盘统一使用该层。`weiqi-core::sgf` 只保留写端（`from_state`/`write`/`write_with_metadata`）与测试用解析，避免两套解析器漂移。
@@ -440,13 +440,13 @@ cargo install --path crates/weiqi-server
 
 | 产物 | 构建方式 | 内容 | 体积 |
 | --- | --- | --- | --- |
-| `weiqi-lite` | `cargo build --release -p weiqi-client --no-default-features` | 单个 `weiqi` TUI 二进制，零安装、断网保底（不含 GUI） | 5.59 MiB 二进制（5,593,600 字节）/ 2.21 MiB ZIP（2,316,512 字节） |
-| `weiqi-full-cpu` | `packaging/assemble-full.{ps1,sh}` | `weiqi`（TUI）+ `weiqi-gui`（原生窗口）+ KataGo CPU/Eigen + 小模型 + 默认 cfg + 运行库 + `LICENSES/` + `engines/manifest.json` | 32,282,469 字节解包（20 个文件）/ 15.54 MiB ZIP（16,292,766 字节；b6c96 + GUI；换大模型更大） |
-| `weiqi-setup` | `packaging/build-installer.ps1`（NSIS 3） | 上述 full 目录的单文件安装器，当前用户安装、含快捷方式与卸载器 | 12,813,632 字节（12.22 MiB）EXE |
+| `weiqi-lite` | `cargo build --release -p weiqi-client --no-default-features` | 单个 `weiqi` TUI 二进制，零安装、断网保底（不含 GUI） | 5.37 MiB 二进制（5,630,976 字节）/ 2.22 MiB ZIP（2,330,973 字节） |
+| `weiqi-full-cpu` | `packaging/assemble-full.{ps1,sh}` | `weiqi`（TUI）+ `weiqi-gui`（原生窗口）+ KataGo CPU/Eigen + 小模型 + 默认 cfg + 运行库 + `LICENSES/` + `engines/manifest.json` | 32,357,883 字节解包（20 个文件）/ 15.56 MiB ZIP（16,319,652 字节；b6c96 + GUI；换大模型更大） |
+| `weiqi-setup` | `packaging/build-installer.ps1`（NSIS 3） | 上述 full 目录的单文件安装器，当前用户安装、含快捷方式与卸载器 | 12,822,586 字节（12.23 MiB）EXE |
 
 - 默认 features（`external-engine` / `http-engine`）只是接入代码，不会打包任何引擎或模型；lite 单文件仍无运行时依赖。
 - full 包必须用官方 release 与模型现场组装，脚本校验 SHA-256 并记录来源；仓库与 CI 不提交引擎文件，也不打包 CUDA/cuDNN。
-- 本仓库已用 **KataGo v1.15.3 Eigen（Windows x64）+ b6c96 模型**实际组装并放在 `local-engine/weiqi-full-cpu`（32,282,469 字节 / 20 个文件，约 30.79 MiB，避开 `target/` 与系统临时目录；`dist/` 只作为脚本默认输出），通过 `engine setup --verify`、`--from-dir` 握手试走与干净配置下的 `local --list-opponents` 冒烟；Linux/macOS full 包仍待对应平台的官方资产与 CI 构建。
+- 本仓库已用 **KataGo v1.15.3 Eigen（Windows x64）+ b6c96 模型**实际组装并放在 `local-engine/weiqi-full-cpu`（32,357,883 字节 / 20 个文件，约 30.86 MiB，避开 `target/` 与系统临时目录；`dist/` 只作为脚本默认输出），通过 `engine setup --verify`、`--from-dir` 握手试走与干净配置下的 `local --list-opponents` 冒烟；Linux/macOS full 包仍待对应平台的官方资产与 CI 构建。
 
 直接使用已准备好的 Windows full 包（无需安装）：
 
@@ -464,13 +464,13 @@ pwsh -NoProfile -File packaging/deliver-full.ps1      # 先刷新 full 目录与
 pwsh -NoProfile -File packaging/build-installer.ps1   # 再产出安装器并自检
 ```
 
-安装器从 `local-engine/weiqi-full-cpu` 打包，产出 `dist/weiqi-setup-windows-x64-v0.1.0.exe`（12,813,632 字节 / 12.22 MiB，SHA-256 `a625370c…fb0f`）与 `.sha256`。安装为当前用户（`%LOCALAPPDATA%\Programs\Weiqi`，无需管理员），创建桌面/开始菜单快捷方式与卸载项，自带 KataGo 与模型——首次使用不必再敲 CLI。脚本会静默安装到 `target/installer-verify`、验证两个 exe / 引擎清单 / HKCU 卸载项 / `version` / `engine setup --verify` / `weiqi-gui --version` / 安装文件哈希与源包一致，再静默卸载并确认目录与注册表项消失（14 项全过）；`-SkipVerify` 可跳过。
+安装器从 `local-engine/weiqi-full-cpu` 打包，产出 `dist/weiqi-setup-windows-x64-v0.1.0.exe`（12,822,586 字节 / 12.23 MiB，SHA-256 `0259a81c…3e6d`）与 `.sha256`。安装为当前用户（`%LOCALAPPDATA%\Programs\Weiqi`，无需管理员），创建桌面/开始菜单快捷方式与卸载项，自带 KataGo 与模型——首次使用不必再敲 CLI。脚本会静默安装到 `target/installer-verify`、验证两个 exe / 引擎清单 / HKCU 卸载项 / `version` / `engine setup --verify` / `weiqi-gui --version` / 安装文件哈希与源包一致，再静默卸载并确认目录与注册表项消失（14 项全过）；`-SkipVerify` 可跳过。
 
 安装器**未签名**，SmartScreen 会显示「未知发布者」；代码签名需要组织证书（外部条件，尚未提供）。静默安装：`weiqi-setup-…exe /S /D=C:\path`（`/D` 必须是最后一个参数且不加引号）；静默卸载：`uninstall.exe /S`。
 
 ### 离线分发与断网验收（M3.3）
 
-默认构建包含引擎/HTTP 适配器，但仍可完全离线使用：单个二进制、无运行时依赖，不需要 Python/Node/Java，也不自带任何引擎或模型。lite 构建（`--no-default-features`）连适配器也不编入，体积更小。Windows x64 实测 `weiqi.exe` 为 **5.60 MiB**（5,873,664 字节，2026-12-03 本轮 release；含内嵌 `weiqi-session` host 与本轮功能）。该体积**超过**早期 5 MiB 目标；按 `deliver-lan-session-host` 的约定，需记录超限并决定是否用 feature gate/裁剪，本阶段未静默放宽。`external-engine` 只增加 KataGo 适配器，离线可玩不依赖它。Linux/macOS 产物体积由 Release workflow 首次构建后记录。
+默认构建包含引擎/HTTP 适配器，但仍可完全离线使用：单个二进制、无运行时依赖，不需要 Python/Node/Java，也不自带任何引擎或模型。lite 构建（`--no-default-features`）连适配器也不编入，体积更小。Windows x64 实测 `weiqi.exe` 为 **5.63 MiB**（5,907,968 字节，2026-12-03 本轮 release；含内嵌 `weiqi-session` host 与本轮功能）。该体积**超过**早期 5 MiB 目标；按 `deliver-lan-session-host` 的约定，需记录超限并决定是否用 feature gate/裁剪，本阶段未静默放宽。`external-engine` 只增加 KataGo 适配器，离线可玩不依赖它。Linux/macOS 产物体积由 Release workflow 首次构建后记录。
 
 分发方式：把 `target/release/weiqi`（或 `weiqi.exe`）复制到断网机器即可运行，无需安装步骤；数据写入平台配置目录（Windows `%APPDATA%\weiqi`、Unix `$XDG_CONFIG_HOME/weiqi`、macOS `Application Support/weiqi`），可用 `WEIQI_CONFIG_DIR` 覆盖。Windows 用户也可用 `packaging/build-installer.ps1` 产出的单文件安装器，一条命令完成安装。
 
@@ -506,7 +506,7 @@ weiqi engine test --name katago
 
 ### 三平台验证现状
 
-- **Windows x64**：本地实际构建并验证；默认 release 单二进制为 5,873,664 字节（约 5.60 MiB，2026-12-03，含内嵌 `weiqi-session` host），**超过**早期 5 MiB 目标，已记录待决策 feature gate/裁剪。full 包、lite 包与安装器均已实测。
+- **Windows x64**：本地实际构建并验证；默认 release 单二进制为 5,907,968 字节（约 5.63 MiB，2026-12-03，含内嵌 `weiqi-session` host），**超过**早期 5 MiB 目标，已记录待决策 feature gate/裁剪。full 包、lite 包与安装器均已实测。
 - **Linux / macOS**：由 Release workflow 在对应 runner 上构建 GUI + TUI 便携包；尚未做实机对局验收。
 - **三平台产物**：`release.yml` 已改为标签自动发布；首次 `v0.1.0` 触发的 Actions 结果以 Release 页为准。
 - **CI 触发方式**：推送 `v*` 标签触发构建 + Release；`workflow_dispatch` 用已有标签重跑。需要 Actions 写权限（`contents: write`，`GITHUB_TOKEN` 自带）。

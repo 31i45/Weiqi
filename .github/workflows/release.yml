@@ -226,3 +226,5 @@ jobs:
           gh release view "$RELEASE_TAG" --repo "$repo" >/dev/null 2>&1 ||
             gh release create "$RELEASE_TAG" --repo "$repo" --title "Weiqi $RELEASE_TAG" --generate-notes
           gh release upload "$RELEASE_TAG" dist/* --repo "$repo" --clobber
+          # 标签被移动/删除后，旧 Release 可能变成草稿；这里显式发布。
+          gh release edit "$RELEASE_TAG" --repo "$repo" --draft=false
