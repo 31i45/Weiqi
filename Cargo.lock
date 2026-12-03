@@ -5166,7 +5166,7 @@ checksum = "a28ac98ddc8b9274cb41bb4d9d4d5c425b6020c50c46f25559911905610b4a88"
 
 [[package]]
 name = "weiqi-ai"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "rand 0.9.5",
  "weiqi-core",
@@ -5175,7 +5175,7 @@ dependencies = [
 
 [[package]]
 name = "weiqi-bot"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "rand 0.9.5",
  "weiqi-ai",
@@ -5186,7 +5186,7 @@ dependencies = [
 
 [[package]]
 name = "weiqi-client"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "anyhow",
  "clap",
@@ -5213,21 +5213,21 @@ dependencies = [
 
 [[package]]
 name = "weiqi-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "proptest",
 ]
 
 [[package]]
 name = "weiqi-engine"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "weiqi-core",
 ]
 
 [[package]]
 name = "weiqi-engine-http"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -5237,7 +5237,7 @@ dependencies = [
 
 [[package]]
 name = "weiqi-engine-remote"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "serde_json",
  "weiqi-core",
@@ -5246,7 +5246,7 @@ dependencies = [
 
 [[package]]
 name = "weiqi-gui"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "cpal",
  "eframe",
@@ -5262,7 +5262,7 @@ dependencies = [
 
 [[package]]
 name = "weiqi-identity"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "base64 0.23.1",
  "blake3",
@@ -5276,7 +5276,7 @@ dependencies = [
 
 [[package]]
 name = "weiqi-protocol"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -5284,7 +5284,7 @@ dependencies = [
 
 [[package]]
 name = "weiqi-server"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "axum",
  "futures-util",
@@ -5302,7 +5302,7 @@ dependencies = [
 
 [[package]]
 name = "weiqi-session"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "axum",
  "base64 0.23.1",
@@ -5319,7 +5319,7 @@ dependencies = [
 
 [[package]]
 name = "weiqi-sgf"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sgf-parse",
  "weiqi-core",
