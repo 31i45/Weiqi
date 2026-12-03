@@ -13,6 +13,8 @@
 | `weiqi-lite-windows-x64-v0.1.0.zip` | Windows x64 | 仅终端版 `weiqi.exe`，零安装、断网保底（纯 Rust 档位） |
 | `weiqi-portable-<platform>-v0.1.0.zip` | Linux / macOS | 终端版 + 图形界面，不含 KataGo；纯 Rust 档位可玩 |
 
+> **full 包里有什么？** 15.6 MiB 是 ZIP 压缩后的大小，解压约 30.9 MiB：`weiqi-gui.exe`（9.1 MiB）+ `weiqi.exe`（5.6 MiB）+ KataGo Eigen CPU 可执行文件与运行库（约 11.1 MiB）+ b6c96 小模型（4.7 MiB）。它**不包含 Human SL 大模型**（`b18c384nbt-humanv0.bin.gz`，约 94.5 MiB）；需要人类风格档位时，请自行下载官方模型，再用 `weiqi engine add --human-sl-profile ...` 或 GUI 的「引擎管理」导入。
+
 每个资产旁都有 `.sha256`，另附 `SHA256SUMS.txt`。Windows 校验：`certutil -hashfile <file> SHA256`；Linux/macOS：`sha256sum -c <file>.sha256`。下文记录的尺寸与 SHA-256 即来自 v0.1.0 Release 资产。安装器未签名，SmartScreen 会提示「未知发布者」，详见 [docs/roadmap.md](docs/roadmap.md)。
 
 ## 产品模型
