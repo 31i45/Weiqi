@@ -59,7 +59,7 @@ Weiqi\
 cargo run -p weiqi-client -- local --opponent novice_20k
 ```
 
-终端界面按键：方向键移动、`Enter` 落子、`p` 停一手、`r` 认输（终局后 `r` 复盘）、`s` 存档、`c` 切换坐标、`m` 切换手数、`h` 提示（只展示候选）、`1/2/3` 直接落提示里的候选、`u` 悔棋（本地，回退人类与 AI 各一手，不退还已用时间）、`n` 再来一局（终局后）、`?` 帮助、`q` 退出。首次启动会自动打开帮助浮层（含续局、棋谱库与档案命令提示），任意键关闭后用 `?` 再次打开。无需注册、无需配置文件。想要强棋力可直接用已准备的 full 包：`.\local-engine\weiqi-full-cpu\weiqi.exe local --opponent dan_1d`。
+终端界面按键：方向键移动、`Enter` 落子、`p` 停一手、`r` 认输（终局后 `r` 复盘）、`s` 存档、`c` 切换坐标、`m` 切换手数、`h` 提示（只展示候选）、`1/2/3` 直接落提示里的候选、`u` 悔棋（本地，回退人类与 AI 各一手，不退还已用时间）、`n` 再来一局（终局后）、`?` 帮助、`q` 退出。首次启动会自动打开帮助浮层（含续局、棋谱库与档案命令提示），任意键关闭后用 `?` 再次打开。无需注册、无需配置文件。想要强棋力可下载 Release 的 full 包，解压后在解压目录运行 `.\weiqi.exe local --opponent dan_1d`（或直接双击 `weiqi-gui.exe`）。
 
 ## 图形界面（原生窗口）
 
@@ -325,8 +325,8 @@ weiqi engine add --name katago --cmd katago --cmd gtp --cmd -model --cmd <net> \
 weiqi engine test --name katago
 
 # full 包：只校验 manifest/哈希，或校验后握手试走并写入
-weiqi engine setup --verify local-engine/weiqi-full-cpu
-weiqi engine setup --from-dir local-engine/weiqi-full-cpu
+weiqi engine setup --verify <full 包目录>
+weiqi engine setup --from-dir <full 包目录>
 
 # 显式 HTTPS 下载 full 包归档（仅本次命令联网；强制 SHA-256）
 weiqi engine setup --url https://example.com/weiqi-full-cpu.zip \
@@ -478,15 +478,17 @@ cargo install --path crates/weiqi-server
 
 - 默认 features（`external-engine` / `http-engine`）只是接入代码，不会打包任何引擎或模型；lite 单文件仍无运行时依赖。
 - full 包必须用官方 release 与模型现场组装，脚本校验 SHA-256 并记录来源；仓库与 CI 不提交引擎文件，也不打包 CUDA/cuDNN。
-- 本仓库已用 **KataGo v1.15.3 Eigen（Windows x64）+ b6c96 模型**实际组装并放在 `local-engine/weiqi-full-cpu`（32,416,251 字节 / 20 个文件，约 30.91 MiB，避开 `target/` 与系统临时目录；`dist/` 只作为脚本默认输出），通过 `engine setup --verify`、`--from-dir` 握手试走与干净配置下的 `local --list-opponents` 冒烟；Linux/macOS full 包仍待对应平台的官方资产与 CI 构建。
+- Release workflow 已用 **KataGo v1.15.3 Eigen（Windows x64）+ b6c96 模型**组装并发布 v0.1.1 full 包（32,416,251 字节 / 20 个文件，约 30.91 MiB），并通过 `engine setup --verify`、`--from-dir` 握手试走与干净配置下的 `local --list-opponents` 冒烟；本仓库不保留 `local-engine/` 与 `dist/` 的本地副本。需要本地复现时运行 `packaging/assemble-full.ps1`，输出到 `local-engine/weiqi-full-cpu`。Linux/macOS full 包仍待对应平台的官方资产与 CI 构建。
 
-直接使用已准备好的 Windows full 包（无需安装）：
+使用 Release 的 Windows full 包（无需安装）：
 
 ```powershell
-.\local-engine\weiqi-full-cpu\weiqi.exe local --opponent dan_1d
+# 解压 weiqi-full-cpu-windows-x64-v0.1.1.zip 后，在解压目录运行
+.\weiqi.exe local --opponent dan_1d
 ```
 
-客户端会从 exe 同目录的 `engines/manifest.json` 自动发现 KataGo，`kyu_5k`…`max` 直接可用；`local-engine/` 与 `dist/` 已加入 `.gitignore`，不会误提交引擎与模型，也不会被 `cargo clean` 删除。
+客户端会从 exe 同目录的 `engines/manifest.json` 自动发现 KataGo，`kyu_5k`…`max` 直接可用。`dist/` 与 `local-engine/` 仅作为脚本输出目录并已加入 `.gitignore`，本仓库不保留其本地副本；发布资产只在 GitHub Release。
+
 - 详情与 manifest 示例见 `docs/engine-distribution.md` 与 `packaging/README.md`。
 
 ### Windows 安装器（未签名）
@@ -496,7 +498,7 @@ pwsh -NoProfile -File packaging/deliver-full.ps1      # 先刷新 full 目录与
 pwsh -NoProfile -File packaging/build-installer.ps1   # 再产出安装器并自检
 ```
 
-安装器从 `local-engine/weiqi-full-cpu` 打包，产出 `dist/weiqi-setup-windows-x64-v0.1.1.exe`（12,830,339 字节 / 12.23 MiB，SHA-256 `7e3cddf9…b3a7`）与 `.sha256`。安装为当前用户（`%LOCALAPPDATA%\Programs\Weiqi`，无需管理员），创建桌面/开始菜单快捷方式与卸载项，自带 KataGo 与模型——首次使用不必再敲 CLI。脚本会静默安装到 `target/installer-verify`、验证两个 exe / 引擎清单 / HKCU 卸载项 / `version` / `engine setup --verify` / `weiqi-gui --version` / 安装文件哈希与源包一致，再静默卸载并确认目录与注册表项消失（14 项全过）；`-SkipVerify` 可跳过。
+安装器脚本从 `local-engine/weiqi-full-cpu`（需先用 `deliver-full.ps1` 生成）打包，产出 `dist/weiqi-setup-windows-x64-v0.1.1.exe`（12,830,339 字节 / 12.23 MiB，SHA-256 `7e3cddf9…b3a7`）与 `.sha256`。安装为当前用户（`%LOCALAPPDATA%\Programs\Weiqi`，无需管理员），创建桌面/开始菜单快捷方式与卸载项，自带 KataGo 与模型——首次使用不必再敲 CLI。脚本会静默安装到 `target/installer-verify`、验证两个 exe / 引擎清单 / HKCU 卸载项 / `version` / `engine setup --verify` / `weiqi-gui --version` / 安装文件哈希与源包一致，再静默卸载并确认目录与注册表项消失（14 项全过）；`-SkipVerify` 可跳过。
 
 安装器**未签名**，SmartScreen 会显示「未知发布者」；代码签名需要组织证书（外部条件，尚未提供）。静默安装：`weiqi-setup-…exe /S /D=C:\path`（`/D` 必须是最后一个参数且不加引号）；静默卸载：`uninstall.exe /S`。
 

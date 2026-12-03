@@ -26,8 +26,8 @@
 ## 安装与校验
 
 ```bash
-weiqi engine setup --verify local-engine/weiqi-full-cpu   # 只校验 manifest 与全部哈希
-weiqi engine setup --from-dir local-engine/weiqi-full-cpu # 校验 + 握手试走 + 写入 engines.json
+weiqi engine setup --verify <full 包目录>   # 只校验 manifest 与全部哈希
+weiqi engine setup --from-dir <full 包目录> # 校验 + 握手试走 + 写入 engines.json
 weiqi engine licenses                             # 许可、来源、LICENSES/ 路径
 weiqi engine test --name katago-cpu               # 握手 + 一次 genmove
 ```

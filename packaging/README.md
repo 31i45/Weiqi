@@ -101,7 +101,7 @@ manifest，缺失或被篡改时拒绝执行。不下载、不复制 CUDA/cuDNN/
 SHA-256，不一致直接报错；`assemble-full.sh` 在存在 `target/release/weiqi-gui` 时
 也会一并组装 GUI（也可用 `--gui` 显式指定）。
 
-### 已组装的 Windows 包（2026-12-03）
+### 组装参数与输出（2026-12-03；仓库不保留该目录）
 
 | 项目 | 值 |
 | --- | --- |
@@ -109,7 +109,7 @@ SHA-256，不一致直接报错；`assemble-full.sh` 在存在 `target/release/w
 | 引擎 zip SHA-256 | `9f73203373b6d4795bae9ad4b5e36fb83dc3cf3f1c56ea5f086656b7a174d240` |
 | 模型 | `kata1-b6c96-s175395328-d26788732.txt.gz`（官方 Networks 页） |
 | 模型 SHA-256 | `48d6754de3c4754f95bf6a5ca40957a49e5e915aaaeede133a17b9ccf8fa5fcb` |
-| 输出 | `local-engine/weiqi-full-cpu`（脚本默认输出可先到 `dist/` 再移入），含 `weiqi.exe` 与 `weiqi-gui.exe`，32,416,251 字节 / 20 个文件 |
+| 输出 | `local-engine/weiqi-full-cpu`（脚本默认输出可先到 `dist/` 再移入；按下方命令可重新生成），含 `weiqi.exe` 与 `weiqi-gui.exe`，32,416,251 字节 / 20 个文件 |
 | 已验证 | `engine setup --verify`、`--from-dir` 握手 + genmove、`engine test`、干净配置 `local --list-opponents`、`weiqi-gui --version`（重定向输出） |
 
 重建命令：
