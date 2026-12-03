@@ -18,6 +18,25 @@
 
 每个资产旁都有 `.sha256`，另附 `SHA256SUMS.txt`。Windows 校验：`certutil -hashfile <file> SHA256`；Linux/macOS：`sha256sum -c <file>.sha256`。下文记录的尺寸与 SHA-256 即来自 v0.1.1 Release 资产。安装器未签名，SmartScreen 会提示「未知发布者」，详见 [docs/roadmap.md](docs/roadmap.md)。
 
+### 两步开始（无需命令行）
+
+1. 下载 `weiqi-full-cpu-windows-x64-v0.1.1.zip`，解压后双击 `weiqi-gui.exe`；5k–`max` 直接可玩。
+2. 需要人类风格档位时，再下载 `weiqi-human-sl-addon-windows-x64-v0.1.1.zip`，解压到 full 包根目录并合并，重启应用即可。
+
+合并后的相对目录固定为：
+
+```text
+Weiqi\
+├─ weiqi-gui.exe
+├─ weiqi.exe
+└─ engines\
+   └─ human-sl\
+      ├─ manifest.json
+      └─ b18c384nbt-humanv0.bin.gz
+```
+
+应用会自动发现 `engines/*/manifest.json`，不需要 `engine add`，不需要终端。请让 full 包与 add-on 使用同一版本；manifest 会逐文件校验。
+
 ## 产品模型
 
 ```text
