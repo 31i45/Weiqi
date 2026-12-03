@@ -1,6 +1,6 @@
 # 组装 Human SL 可选扩展包（独立 Release 资产，不并入 full 包）。
 #
-# 产物：dist/weiqi-human-sl-addon-windows-x64-v0.1.1.zip
+# 产物：dist/weiqi-human-sl-addon-windows-x64-v0.1.2.zip
 # 用户解压到 full 包根目录（与 weiqi-gui.exe 同级）后，最终路径为：
 #   engines/human-sl/manifest.json
 #   engines/human-sl/b18c384nbt-humanv0.bin.gz
