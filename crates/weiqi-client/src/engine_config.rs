@@ -153,6 +153,20 @@ impl EngineRecord {
         }
         Ok(())
     }
+
+    /// 是否可用于覆盖同名随包引擎：字段合法，且命令程序可解析。
+    ///
+    /// 与 [`Self::validate`] 不同，这里还会检查 `command[0]` 能否在
+    /// 绝对路径、`WEIQI_ENGINE_PATH` 或 `PATH` 中解析到。失效的用户记录
+    /// 不应继续遮住随包引擎。
+    #[must_use]
+    pub fn is_usable(&self) -> bool {
+        self.validate().is_ok()
+            && self
+                .command
+                .first()
+                .is_some_and(|program| crate::engine_discovery::resolve_program(program).is_ok())
+    }
 }
 
 /// `engines.json` 顶层结构。

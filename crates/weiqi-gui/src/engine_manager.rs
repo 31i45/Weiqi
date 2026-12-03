@@ -474,20 +474,34 @@ fn scan_engines() -> Snapshot {
     let sidecars = engine_sidecar::discover();
     let mut warnings: Vec<String> = explicit.warning.into_iter().collect();
     warnings.extend(sidecars.warnings);
-    let explicit_names: BTreeSet<String> = explicit
-        .store
-        .engines
+    let bundled_usable: HashMap<String, bool> = sidecars
+        .sidecars
         .iter()
-        .map(|record| record.name.clone())
+        .map(|sidecar| {
+            (
+                sidecar.manifest.name.clone(),
+                sidecar.to_record().is_usable(),
+            )
+        })
         .collect();
 
     let mut cache = HashMap::new();
+    let mut explicit_names = BTreeSet::new();
     let mut rows = Vec::with_capacity(explicit.store.engines.len() + sidecars.sidecars.len());
     for record in &explicit.store.engines {
+        // 失效的显式记录不应遮住可用的随包引擎；与 sidecar 合并规则一致。
+        if !record.is_usable() && bundled_usable.get(&record.name).copied().unwrap_or(false) {
+            warnings.push(format!(
+                "engine '{}' from engines.json is unavailable; using bundled engine",
+                record.name
+            ));
+            continue;
+        }
+        explicit_names.insert(record.name.clone());
         rows.push(explicit_row(record, &mut cache));
     }
     for sidecar in &sidecars.sidecars {
-        // 显式配置同名时以显式配置为准，与 sidecar 合并规则一致。
+        // 可用的显式配置同名时以显式配置为准。
         if explicit_names.contains(&sidecar.manifest.name) {
             continue;
         }

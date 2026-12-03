@@ -449,14 +449,36 @@ impl EngineStore {
         warnings.extend(sidecars.warnings);
         for sidecar in sidecars.sidecars {
             let record = sidecar.to_record();
-            if store.find(&record.name).is_some() {
+            if let Some(index) = store
+                .engines
+                .iter()
+                .position(|existing| existing.name == record.name)
+            {
+                if store.engines[index].is_usable() {
+                    continue;
+                }
+                if record.is_usable() {
+                    warnings.push(format!(
+                        "engine '{}' from engines.json is unavailable; using bundled engine at {}",
+                        record.name,
+                        sidecar.manifest_path.display()
+                    ));
+                    store.engines[index] = record;
+                } else {
+                    warnings.push(format!(
+                        "bundled engine '{}' ignored: unavailable",
+                        record.name
+                    ));
+                }
                 continue;
             }
-            match record.validate() {
-                Ok(()) => store.engines.push(record),
-                Err(err) => {
-                    warnings.push(format!("bundled engine '{}' ignored: {err}", record.name))
-                }
+            if record.is_usable() {
+                store.engines.push(record);
+            } else {
+                warnings.push(format!(
+                    "bundled engine '{}' ignored: unavailable",
+                    record.name
+                ));
             }
         }
         EngineLoad {
@@ -802,10 +824,16 @@ mod tests {
         let package = fake_package(dir.path());
         let sidecar = load_manifest(&package.manifest_path).expect("manifest");
 
+        let program = std::env::current_exe()
+            .expect("current exe")
+            .display()
+            .to_string();
+        let mut explicit_record = record("katago-cpu");
+        explicit_record.command[0] = program.clone();
         let explicit = EngineLoad {
             store: EngineStore {
                 version: crate::engine_config::STORE_VERSION,
-                engines: vec![record("katago-cpu")],
+                engines: vec![explicit_record],
                 extra: std::collections::BTreeMap::new(),
             },
             warning: None,
@@ -818,8 +846,40 @@ mod tests {
             },
         );
         assert_eq!(merged.store.engines.len(), 1);
-        assert_eq!(merged.store.engines[0].command[0], "explicit");
+        assert_eq!(merged.store.engines[0].command[0], program);
         assert_eq!(merged.warning, None);
+    }
+
+    #[test]
+    fn invalid_explicit_record_falls_back_to_bundled() {
+        let dir = TestDir::new();
+        let package = fake_package(dir.path());
+        let sidecar = load_manifest(&package.manifest_path).expect("manifest");
+        let bundled_program = sidecar.to_record().command[0].clone();
+
+        let mut broken = record("katago-cpu");
+        broken.command[0] = dir.path().join("missing-katago").display().to_string();
+        broken.model = Some(dir.path().join("missing-model.bin.gz"));
+
+        let merged = EngineStore::merge_sidecars(
+            EngineLoad {
+                store: EngineStore {
+                    version: crate::engine_config::STORE_VERSION,
+                    engines: vec![broken],
+                    extra: std::collections::BTreeMap::new(),
+                },
+                warning: None,
+            },
+            SidecarLoad {
+                sidecars: vec![sidecar],
+                warnings: Vec::new(),
+            },
+        );
+        assert_eq!(merged.store.engines.len(), 1);
+        assert_eq!(merged.store.engines[0].command[0], bundled_program);
+        assert!(merged.store.engines[0].is_usable());
+        let warning = merged.warning.expect("warning");
+        assert!(warning.contains("using bundled engine"), "{warning}");
     }
 
     #[test]
