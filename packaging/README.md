@@ -1,16 +1,16 @@
 # 引擎打包（lite / full）
 
 本目录只包含**组装脚本**与配置模板，不包含任何 KataGo 二进制或模型。
-仓库与 CI 都不提交引擎文件；完整包由脚本用官方 release 现场组装（当前 b6c96 + GUI 包解包 32,357,883 字节 / 20 个文件、ZIP 16,319,652 字节 / 15.56 MiB）。
+仓库与 CI 都不提交引擎文件；完整包由脚本用官方 release 现场组装（当前 b6c96 + GUI 包解包 32,416,251 字节 / 20 个文件、ZIP 16,338,094 字节 / 15.58 MiB）。
 
 ## 两种官方产物
 
 | 产物 | 内容 | 体积 | 说明 |
 | --- | --- | --- | --- |
-| `weiqi-lite` | 单个 Rust `weiqi` 二进制（`--no-default-features` 构建，不含 `external-engine` / `http-engine` 适配器与图形界面） | 5.37 MiB 二进制（5,630,976 字节）/ 2.22 MiB ZIP（2,330,973 字节） | 零安装、断网保底，仅纯 Rust 档位；计分可用本地保守死子建议；需 KataGo 请用 full 包或自行带 feature 重建 |
-| `weiqi-full-cpu` | lite（`weiqi` TUI + `weiqi-gui` 原生窗口）+ KataGo CPU/Eigen 可执行文件 + 运行库 + 小模型 + `default.cfg` + `LICENSES/` + `engines/manifest.json` | 32,357,883 字节解包（20 个文件）/ 16,319,652 字节 ZIP（15.56 MiB） | 解压即用；启动时校验 SHA-256 |
-| `weiqi-setup` | 上述 full 目录的单文件 NSIS 安装器（当前用户安装、快捷方式、卸载器） | 12,822,586 字节（12.23 MiB）EXE | 未签名；脚本自检静默安装/卸载 |
-| `weiqi-human-sl-addon` | 独立 Release 资产：Human SL 模型 + `engines/human-sl/manifest.json` + 许可/说明 | 约 94.5 MiB ZIP | 不并入 full zip；用户解压合并到 full 包根目录即可自动发现 |
+| `weiqi-lite` | 单个 Rust `weiqi` 二进制（`--no-default-features` 构建，不含 `external-engine` / `http-engine` 适配器与图形界面） | 5.37 MiB 二进制（5,631,210 字节）/ 2.23 MiB ZIP（2,339,819 字节） | 零安装、断网保底，仅纯 Rust 档位；计分可用本地保守死子建议；需 KataGo 请用 full 包或自行带 feature 重建 |
+| `weiqi-full-cpu` | lite（`weiqi` TUI + `weiqi-gui` 原生窗口）+ KataGo CPU/Eigen 可执行文件 + 运行库 + 小模型 + `default.cfg` + `LICENSES/` + `engines/manifest.json` | 32,416,251 字节解包（20 个文件）/ 16,338,094 字节 ZIP（15.58 MiB） | 解压即用；启动时校验 SHA-256 |
+| `weiqi-setup` | 上述 full 目录的单文件 NSIS 安装器（当前用户安装、快捷方式、卸载器） | 12,830,339 字节（12.23 MiB）EXE | 未签名；脚本自检静默安装/卸载 |
+| `weiqi-human-sl-addon` | 独立 Release 资产：Human SL 模型 + `engines/human-sl/manifest.json` + 许可/说明 | 99,098,382 字节（约 94.5 MiB）ZIP | 不并入 full zip；用户解压合并到 full 包根目录即可自动发现 |
 
 GPU、Human SL 与大模型包可沿用同一布局另行组装；**任何包都不打包 CUDA/cuDNN 运行时**，
 GPU 用户自行安装驱动/运行时，或通过 `weiqi engine setup` 导入自带构建。
@@ -109,7 +109,7 @@ SHA-256，不一致直接报错；`assemble-full.sh` 在存在 `target/release/w
 | 引擎 zip SHA-256 | `9f73203373b6d4795bae9ad4b5e36fb83dc3cf3f1c56ea5f086656b7a174d240` |
 | 模型 | `kata1-b6c96-s175395328-d26788732.txt.gz`（官方 Networks 页） |
 | 模型 SHA-256 | `48d6754de3c4754f95bf6a5ca40957a49e5e915aaaeede133a17b9ccf8fa5fcb` |
-| 输出 | `local-engine/weiqi-full-cpu`（脚本默认输出可先到 `dist/` 再移入），含 `weiqi.exe` 与 `weiqi-gui.exe`，32,357,883 字节 / 20 个文件 |
+| 输出 | `local-engine/weiqi-full-cpu`（脚本默认输出可先到 `dist/` 再移入），含 `weiqi.exe` 与 `weiqi-gui.exe`，32,416,251 字节 / 20 个文件 |
 | 已验证 | `engine setup --verify`、`--from-dir` 握手 + genmove、`engine test`、干净配置 `local --list-opponents`、`weiqi-gui --version`（重定向输出） |
 
 重建命令：
@@ -157,11 +157,11 @@ pwsh -NoProfile -File packaging/deliver-full.ps1
 
 脚本会重建 release 并刷新 full 包（TUI + GUI 两个 exe），产出：
 
-- `dist/weiqi-full-cpu-windows-x64-v0.1.1.zip`：16,319,652 字节（15.56 MiB），含 `weiqi.exe` 与 `weiqi-gui.exe`，SHA-256 `13be91041613e428b97392df5971a6da8e5d1499c2762a316cc70326fa065794`；ZIP 内 20 个文件共 32,357,883 字节
-- `dist/weiqi-lite-windows-x64-v0.1.1.zip`：2,330,973 字节（2.22 MiB），仅 `weiqi.exe`，SHA-256 `dc82ec140a2e68bf183e5a4bd008b262b6611d8659675ff500feb814973bd466`；ZIP 内 2 个文件共 5,631,210 字节
+- `dist/weiqi-full-cpu-windows-x64-v0.1.1.zip`：16,338,094 字节（15.58 MiB），含 `weiqi.exe` 与 `weiqi-gui.exe`，SHA-256 `bd1cb1077c810e99372435a99665245d2565658d1ebd4595c65600a0d619c2db`；ZIP 内 20 个文件共 32,416,251 字节
+- `dist/weiqi-lite-windows-x64-v0.1.1.zip`：2,339,819 字节（2.23 MiB），仅 `weiqi.exe`，SHA-256 `0abaa47eca3629fb4d29dcc57218b93b3bde3aefbd6824933435dcbb7c11472f`；ZIP 内 2 个文件共 5,631,210 字节
 
 每个 zip 旁生成 `.sha256`；脚本随后解压到临时目录验证两个 exe 的 version、档位可用性、
-`engine setup --verify`、GUI `--version`（重定向输出精确匹配 `weiqi-gui 0.1.0 (protocol 3)`）、
+`engine setup --verify`、GUI `--version`（重定向输出精确匹配 `weiqi-gui 0.1.1 (protocol 3)`）、
 两个 exe 的图标（32×32）、`weiqi-gui.exe` 的 PE subsystem=2（GUI），以及 ZIP 清单与
 解压结果一致。2026-12-03 本轮实测 `RESULT pass=15 fail=0`。
 
@@ -173,17 +173,43 @@ pwsh -NoProfile -File packaging/build-installer.ps1
 
 需要 NSIS 3（`winget install NSIS.NSIS`，或已在 `C:\Program Files (x86)\NSIS`）。脚本读取
 `local-engine/weiqi-full-cpu`，编译 `installer.nsi`，产出
-`dist/weiqi-setup-windows-x64-v0.1.1.exe`（12,822,586 字节 / 12.23 MiB，SHA-256
-`0259a81c45ea8e721c19d8cb330e480ef5bcfdbbddbbf50cb26fc04407e43e6d`）与 `.sha256`。
+`dist/weiqi-setup-windows-x64-v0.1.1.exe`（12,830,339 字节 / 12.23 MiB，SHA-256
+`7e3cddf9e450aabe57d1a25b5f0c5396642803d305d5119cc8af00ddeb95b3a7`）与 `.sha256`。
 
 安装行为：当前用户安装（`%LOCALAPPDATA%\Programs\Weiqi`，不需要管理员），创建桌面与开始菜单
 快捷方式、HKCU 卸载项与 `uninstall.exe`；静默安装（`/S`）跳过快捷方式，便于自动化验收。
 安装包自带 KataGo 与模型，首次使用无需 CLI。
 
 脚本随后做 14 项自检：静默安装退出码、两个 exe / `uninstall.exe` / `engines/manifest.json`
-落地、卸载项 `DisplayVersion=0.1.0`、安装后 `weiqi version`、`engine setup --verify`、
+落地、卸载项 `DisplayVersion=0.1.1`、安装后 `weiqi version`、`engine setup --verify`、
 两个 exe 的 SHA-256 与源包一致、`weiqi-gui --version`、静默卸载退出码、安装目录与注册表项移除；
 `-SkipVerify` 可跳过。安装器**未签名**，SmartScreen 会提示「未知发布者」，签名需要组织证书。
+
+## Human SL 扩展（独立资产）
+
+Human SL 模型（约 94.5 MiB）**不放进 full zip**，由 `packaging/assemble-human-sl.ps1` 生成独立资产：
+
+```powershell
+pwsh -NoProfile -File packaging/assemble-human-sl.ps1 `
+  -FullDir local-engine/weiqi-full-cpu `
+  -ModelPath local-engine/human-sl/b18c384nbt-humanv0.bin.gz `
+  -OutputDir dist -Verify
+```
+
+产物 `dist/weiqi-human-sl-addon-windows-x64-v0.1.1.zip` 为 99,098,382 字节，SHA-256
+`02e214ade3e026ed95f4e9c5ca22e9cf23b938615d1da78ad311f3ee57d62a5a`，内含：
+
+```text
+engines/human-sl/manifest.json
+engines/human-sl/b18c384nbt-humanv0.bin.gz
+engines/human-sl/LICENSES/README.txt
+HUMAN-SL-README.txt
+```
+
+用户把它解压到 full 包根目录（与 `weiqi-gui.exe` 同级）即可；客户端会扫描
+`engines/*/manifest.json` 并自动注册。`-Verify` 会临时把扩展合并进 full 目录、用干净
+`WEIQI_CONFIG_DIR` 运行 `--list-opponents`，确认 `human_5k` / `human_1d` / `human_9d`
+均为 `available`，然后移除合并目录，避免被后续安装器打包。
 
 ## 许可
 

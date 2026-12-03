@@ -7,7 +7,7 @@
 | 产物 | 内容 | 体积 | 获取方式 |
 | --- | --- | --- | --- |
 | `weiqi-lite` | 单个 Rust 二进制（默认含 `external-engine` + `http-engine` 接入代码） | 约 4–6 MB | 直接下载/复制，零安装、断网可玩 |
-| `weiqi-full-cpu` | lite + KataGo CPU/Eigen + 小模型 + 默认 cfg + 运行库 + `LICENSES/` + `engines/manifest.json` | 解包 32,357,883 字节（约 30.9 MiB） | `packaging/assemble-full.{ps1,sh}` 用官方 release 现场组装 |
+| `weiqi-full-cpu` | lite + KataGo CPU/Eigen + 小模型 + 默认 cfg + 运行库 + `LICENSES/` + `engines/manifest.json` | 解包 32,416,251 字节（约 30.91 MiB） | `packaging/assemble-full.{ps1,sh}` 用官方 release 现场组装 |
 
 - 仓库与 CI **不提交** KataGo 二进制或模型；Release workflow 在 tag 发布时用固定 URL + SHA-256 下载官方 KataGo 与 b6c96 模型并现场组装 full 包。
 - Human SL 模型（`b18c384nbt-humanv0.bin.gz`，约 94.5 MiB）不放进 full zip，而是作为独立资产 `weiqi-human-sl-addon-windows-x64-v*.zip` 发布；用户解压合并到 full 包根目录，最终路径为 `engines/human-sl/manifest.json` 与 `engines/human-sl/b18c384nbt-humanv0.bin.gz`。应用会自动发现 `engines/*/manifest.json`。
