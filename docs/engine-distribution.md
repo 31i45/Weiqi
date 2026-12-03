@@ -14,14 +14,14 @@
 - 任何包都不打包 CUDA/cuDNN/OpenCL 运行时；GPU 用户自行安装或通过 setup 导入自带构建。
 - 不打包 GNU Go / Leela Zero / Pachi 等 GPL 引擎。
 
-## 发现顺序
+## 发现顺序与同名优先级
 
-1. 显式 `engines.json`（`weiqi engine add`）。
-2. 可执行文件同目录 `engines/manifest.json`。
-3. 配置目录 `engines/manifest.json`（`$WEIQI_CONFIG_DIR` 或平台目录）。
+1. 可执行文件同目录 `engines/manifest.json` 与 `engines/*/manifest.json`（随包引擎，同名优先）。
+2. 配置目录 `engines/manifest.json`（`$WEIQI_CONFIG_DIR` 或平台目录）。
+3. 显式 `engines.json`（`weiqi engine add`，只补充随包没有的引擎）。
 4. `WEIQI_ENGINE_PATH` → `PATH`（仅 `engine discover`，不执行）。
 
-任一 SHA-256 不匹配、JSON 损坏、路径含 `..` 或绝对路径时，整份清单被忽略并打印警告；**绝不执行未通过校验的文件**。显式配置与随包引擎重名时，可用的显式配置优先；显式记录失效（模型缺失或命令无法解析）时自动回退到随包引擎并打印警告。
+任一 SHA-256 不匹配、JSON 损坏、路径含 `..` 或绝对路径时，整份清单被忽略并打印警告；**绝不执行未通过校验的文件**。**同名冲突时随包引擎优先**，`engines.json` 中同名记录会被忽略并打印警告。`engines.json` 仅用于补充随包没有的引擎（lite 包或自定义名称）。
 
 ## 安装与校验
 
